@@ -150,6 +150,7 @@ describe('FG-H catalog bookkeeping', () => {
       e.thinking,
       e.sampling,
       e.lifecycle,
+      e.lifecycleProvenance || null,
       e.pricing,
       e.pricingSource || null,
       e.provenance || null,
@@ -163,10 +164,9 @@ describe('FG-H catalog bookkeeping', () => {
   // staleness report would be a lie. Pinning (fingerprint, version) as a PAIR
   // makes editing the data without re-dating it a hard failure.
   it('FG-H3: changing catalog facts requires bumping CATALOG_VERSION', () => {
-    // Re-pinned 2026-11-30 when retired Sonnet 4.5 and Opus 4.1 left the catalog
-    // and Opus 4.5 plus Mythos Preview were marked deprecated.
-    const PINNED_FINGERPRINT = 'b7f81ca20ace796e';
-    const PINNED_VERSION = '2026-11-30-lifecycle-refresh';
+    // Re-pinned when both deprecated models gained their lifecycle citations.
+    const PINNED_FINGERPRINT = '105556eb53d1a37b';
+    const PINNED_VERSION = '2026-11-30-lifecycle-provenance';
 
     if (catalogFingerprint() !== PINNED_FINGERPRINT) {
       assert.notEqual(
@@ -183,13 +183,14 @@ describe('FG-H catalog bookkeeping', () => {
     }
   });
 
-  // FG-H4: `provenance` is a foreign key into CATALOG_SOURCES. A typo, or a
-  // source removed during cleanup, leaves an entry citing a source that does
-  // not exist — the fact looks sourced and is not.
+  // FG-H4: Both provenance fields name records in CATALOG_SOURCES. Check that
+  // each named record exists so a reader can follow either citation.
   it('FG-H4: every entry provenance resolves to a declared source', () => {
     const sourceIds = new Set(catalog.CATALOG_SOURCES.map((s) => s.id));
-    const dangling = catalog.CATALOG_ENTRIES.filter((e) => e.provenance && !sourceIds.has(e.provenance)).map(
-      (e) => `${e.label} -> "${e.provenance}"`,
+    const dangling = catalog.CATALOG_ENTRIES.flatMap((entry) =>
+      [entry.provenance, entry.lifecycleProvenance]
+        .filter((source) => source !== undefined && !sourceIds.has(source))
+        .map((source) => `${entry.label} -> "${source}"`),
     );
     assert.deepEqual(
       dangling,

@@ -42,7 +42,7 @@ describe('P1-07 model catalog', () => {
   });
 
   it('has a version and provenance-annotated sources', () => {
-    assert.equal(catalog.CATALOG_VERSION, '2026-11-30-lifecycle-refresh');
+    assert.equal(catalog.CATALOG_VERSION, '2026-11-30-lifecycle-provenance');
     assert.ok(catalog.CATALOG_SOURCES.length > 0);
     for (const source of catalog.CATALOG_SOURCES) {
       assert.ok(source.id && source.url && source.status, 'every source names id/url/status');
@@ -55,6 +55,14 @@ describe('P1-07 model catalog', () => {
       assert.ok(entry.pricing, entry.label + ' carries pricing');
       assert.ok(Number.isInteger(entry.contextWindow), entry.label + ' carries a context window');
       assert.ok(Number.isInteger(entry.maxOutputTokens), entry.label + ' carries a maximum output limit');
+    }
+  });
+
+  it('cites Anthropic’s deprecations record for both deprecated models', () => {
+    for (const model of ['claude-mythos-preview', 'claude-opus-4-5']) {
+      const entry = catalog.catalogEntryForModel(model);
+      assert.equal(entry.lifecycle, 'deprecated', model);
+      assert.equal(entry.lifecycleProvenance, 'anthropic-model-deprecations', model);
     }
   });
 
@@ -114,8 +122,6 @@ describe('P1-07 model catalog', () => {
       assert.equal(retiredControls.capability.known, false, retired);
       assert.equal(retiredControls.warnings.length, 1, retired);
     }
-    assert.equal(catalog.catalogEntryForModel('claude-opus-4-5').lifecycle, 'deprecated');
-    assert.equal(catalog.catalogEntryForModel('claude-mythos-preview').lifecycle, 'deprecated');
     assert.throws(() => resolveModelControls({ model: 'claude-fable-5', thinking: 'off' }), /always on/);
     assert.throws(
       () => resolveModelControls({ model: 'claude-opus-5', effort: 'max', thinking: 'off' }),

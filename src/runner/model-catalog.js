@@ -14,15 +14,16 @@
  *   future model IDs pass through unchanged; the catalog only validates what it
  *   positively knows and must never silently invent capabilities.
  * - Every entry records provenance (where the fact came from and when it was
- *   last checked). Consumers surface `catalogVersion` so stale-catalog reports
- *   are possible instead of silent fallback.
+ *   last checked). When a model's lifecycle status has its own source,
+ *   `lifecycleProvenance` points to that source in `CATALOG_SOURCES`.
+ *   Consumers surface `catalogVersion` so stale-catalog reports are possible.
  * - For Anthropic facts, official sources come first: docs.anthropic.com,
  *   code.claude.com/docs, support.claude.com. Entries whose facts were only
  *   confirmed by local experiment (not a live doc fetch) say so.
  */
 
 // Bump the version whenever an entry changes; consumers report it in warnings.
-const CATALOG_VERSION = '2026-11-30-lifecycle-refresh';
+const CATALOG_VERSION = '2026-11-30-lifecycle-provenance';
 
 // Where each class of fact came from. `status` is deliberately blunt:
 // 'verified-live' means someone actually fetched the official page on that
@@ -318,6 +319,7 @@ const CATALOG_ENTRIES = Object.freeze([
     // still limited. Anthropic no longer publishes a separate Preview price.
     // Use the successor Mythos family rate and label it as an estimate.
     lifecycle: 'deprecated',
+    lifecycleProvenance: 'anthropic-model-deprecations',
     pricing: FABLE_PRICING,
     pricingSource: 'family-estimate',
     provenance: 'anthropic-thinking',
@@ -410,6 +412,7 @@ const CATALOG_ENTRIES = Object.freeze([
     thinking: 'manual-only',
     sampling: 'supported',
     lifecycle: 'deprecated',
+    lifecycleProvenance: 'anthropic-model-deprecations',
     pricing: OPUS_PRICING,
     provenance: 'anthropic-effort',
   },
