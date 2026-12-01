@@ -22,7 +22,7 @@
  */
 
 // Bump the version whenever an entry changes; consumers report it in warnings.
-const CATALOG_VERSION = '2026-11-11-fable-5-2-sonnet-haiku-5-5';
+const CATALOG_VERSION = '2026-11-30-lifecycle-refresh';
 
 // Where each class of fact came from. `status` is deliberately blunt:
 // 'verified-live' means someone actually fetched the official page on that
@@ -33,66 +33,68 @@ const CATALOG_SOURCES = Object.freeze([
     id: 'anthropic-fable-5-2',
     url: 'https://platform.claude.com/docs/en/models/fable-5-2/overview',
     status: 'verified-live',
-    checked: '2026-11-11',
-    note: 'Fable/Mythos 5.2: 1M context, 128K output, always-on adaptive thinking; $8/$40, $0.20 cache reads, $16 one-hour cache writes. Mythos access is limited.',
+    checked: '2026-11-30',
+    note: 'Fable/Mythos 5.2: 1M context, 128K output, always-on adaptive thinking, default effort high; $8/$40, $0.20 cache reads, $16 one-hour cache writes. Mythos access is limited.',
   },
   {
     id: 'anthropic-sonnet-5-5',
     url: 'https://platform.claude.com/docs/en/models/sonnet-5-5/overview',
     status: 'verified-live',
-    checked: '2026-11-11',
-    note: 'Sonnet 5.5: 1M context, 128K synchronous output; $2/$10, $0.10 cache reads. Thinking cannot be fully disabled; between_tools is a separate mode not exposed by this runner.',
+    checked: '2026-11-30',
+    note: 'Sonnet 5.5: 1M context, 128K synchronous output, default effort high; $2/$10, $0.10 cache reads (0.05x). Thinking cannot be fully disabled. between_tools turns off up-front thinking at high effort or below and is still not exposed by this runner.',
   },
   {
     id: 'anthropic-haiku-5-5',
     url: 'https://platform.claude.com/docs/en/models/haiku-5-5/overview',
     status: 'verified-live',
-    checked: '2026-11-11',
-    note: 'Haiku 5.5: 1M context, 128K output; prompts up to 100K cost $0.10/$0.50, above 100K $0.50/$2.50. Cache reads 0.1x input, one-hour writes 2x.',
+    checked: '2026-11-30',
+    note: 'Haiku 5.5: 1M context, 128K output, API default effort medium. Prompts up to 100K cost $0.10/$0.50, above 100K $0.50/$2.50. Cache reads and writes count toward that prompt size. Thinking off is accepted at high effort or below.',
   },
   {
     id: 'anthropic-effort-2026-11',
     url: 'https://platform.claude.com/docs/en/build-with-claude/effort',
     status: 'verified-live',
-    checked: '2026-11-11',
-    note: 'Fable/Mythos 5.2, Sonnet/Haiku 5.5 support all five effort levels. Haiku 5.5 permits thinking disabled only through high effort; Sonnet 5.5 rejects disabled.',
+    checked: '2026-11-30',
+    note: 'Fable/Mythos 5.2, Sonnet 5.5, and Haiku 5.5 support all five effort levels. Opus 5.5 and Haiku 5.5 default to medium; the others default to high. Haiku accepts thinking disabled at high or below. Sonnet 5.5 rejects disabled.',
   },
   {
     id: 'anthropic-models-overview',
     url: 'https://platform.claude.com/docs/en/about-claude/models/overview',
     status: 'verified-live',
-    checked: '2026-09-26',
+    checked: '2026-11-30',
     note:
-      'Current lineup is Claude Fable 5.1, Claude Opus 5.5, Claude Sonnet 5, Claude Haiku 4.5; Fable 5, Opus 5, ' +
-      'Opus 4.8/4.7/4.6/4.5, Sonnet 4.6/4.5 are legacy but still served.',
+      'Current lineup is Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5. The docs recommend Opus 5.5 when unsure. ' +
+      'Sonnet 4.5 is retired on Anthropic-operated platforms. Opus 4.5 is deprecated. Haiku 4.5 remains active.',
   },
   {
     id: 'anthropic-pricing',
     url: 'https://platform.claude.com/docs/en/about-claude/pricing',
     status: 'verified-live',
-    checked: '2026-09-26',
+    checked: '2026-11-30',
     note:
-      'Per-million token rates. Sonnet 5 $2/$10 became the standard price (the scheduled 2026-09-01 increase ' +
-      'was cancelled). Cache reads: 0.1x input, except 0.025x on Fable/Mythos 5.1 and 0.05x on Opus 5.5.',
+      'Per-million token rates. Cache reads are 0.025x on Fable/Mythos 5.2 and 5.1, 0.05x on Opus 5.5 and ' +
+      'Sonnet 5.5, and 0.1x elsewhere in this table. Haiku 5.5 uses a higher tier above 100K prompt tokens, ' +
+      'counting cache reads and writes. This catalog stores the 1-hour cache-write rate.',
   },
   {
     id: 'anthropic-effort',
     url: 'https://platform.claude.com/docs/en/build-with-claude/effort',
     status: 'verified-live',
-    checked: '2026-09-26',
+    checked: '2026-11-30',
     note:
-      'Per-model effort support. xhigh: Fable/Mythos 5.1, Fable/Mythos 5, Opus 5.5, Opus 5, Opus 4.8/4.7, ' +
-      'Sonnet 5. max additionally on Mythos Preview, Opus 4.6, Sonnet 4.6. Opus 4.5 low/medium/high only. ' +
-      'Sonnet 4.5 and Haiku 4.5 reject effort. Opus 5.5 defaults to medium; every other model to high.',
+      'Opus 5.5 and Haiku 5.5 default to medium. Other effort-capable models default to high. ' +
+      'Mythos Preview, Opus 4.6, and Sonnet 4.6 accept max but not xhigh. Opus 4.5 is low/medium/high only. ' +
+      'Haiku 4.5 rejects effort. Sonnet 4.5 is retired and no longer catalogued.',
   },
   {
     id: 'anthropic-thinking',
     url: 'https://platform.claude.com/docs/en/build-with-claude/thinking',
     status: 'verified-live',
-    checked: '2026-09-26',
+    checked: '2026-11-30',
     note:
-      'Per-model thinking modes. Non-default temperature/top_p/top_k return 400 on Fable/Mythos 5.1, ' +
-      'Fable/Mythos 5, Mythos Preview, Opus 5.5, Opus 5, Opus 4.8/4.7, and Sonnet 5.',
+      'Fable/Mythos 5.2 and 5.1, Fable/Mythos 5, Opus 5.5, and Mythos Preview reject thinking disabled. ' +
+      'Sonnet 5.5 rejects disabled and accepts between_tools at high effort or below. Haiku 5.5 and Opus 5 ' +
+      'accept disabled at high or below. Non-default sampling returns 400 on the current families.',
   },
   {
     id: 'anthropic-fable-5-1',
@@ -108,11 +110,11 @@ const CATALOG_SOURCES = Object.freeze([
     id: 'anthropic-opus-5-5',
     url: 'https://platform.claude.com/docs/en/models/opus-5-5/overview',
     status: 'verified-live',
-    checked: '2026-09-26',
+    checked: '2026-11-30',
     note:
       'Claude Opus 5.5 (released 2026-09-22): 1M context, 128K output, adaptive thinking always on ' +
       '(thinking disabled returns 400 at every effort level), all five effort levels with default medium, ' +
-      '$4/$20 with $0.20 cache reads.',
+      '$4/$20 with $0.20 cache reads and $8 one-hour cache writes.',
   },
   {
     id: 'anthropic-legacy-4-6-pages',
@@ -135,8 +137,10 @@ const CATALOG_SOURCES = Object.freeze([
     id: 'anthropic-model-deprecations',
     url: 'https://platform.claude.com/docs/en/about-claude/model-deprecations',
     status: 'verified-live',
-    checked: '2026-07-25',
-    note: 'Active, deprecated, and retired first-party Claude API model IDs.',
+    checked: '2026-11-30',
+    note:
+      'Sonnet 4.5 retired on Anthropic platforms on 2026-11-30. Opus 4.1 retired 2026-08-05. ' +
+      'Opus 4.5 deprecated 2026-11-23, tentative retirement 2027-01-22. Mythos Preview deprecated 2026-06-09.',
   },
   {
     id: 'runner-thinking-experiment',
@@ -174,7 +178,6 @@ const HAIKU_5_5_LONG_PRICING = Object.freeze({ input: 0.5, output: 2.5, cache_re
 const OPUS_PRICING = Object.freeze({ input: 5.0, output: 25.0, cache_read: 0.5, cache_write: 10.0 });
 // Opus 5.5 is cheaper than Opus 5 and its cache reads are 0.05x input.
 const OPUS_5_5_PRICING = Object.freeze({ input: 4.0, output: 20.0, cache_read: 0.2, cache_write: 8.0 });
-const LEGACY_OPUS_PRICING = Object.freeze({ input: 15.0, output: 75.0, cache_read: 1.5, cache_write: 30.0 });
 // Sonnet 5 launched at an introductory $2/$10 through 2026-08-31; the pricing
 // page (checked 2026-09-26) says that rate is now the standard price and the
 // scheduled increase to $3/$15 will not occur.
@@ -237,6 +240,8 @@ const CATALOG_ENTRIES = Object.freeze([
     provenance: 'anthropic-sonnet-5-5',
   },
   {
+    // The API default effort is medium. The runner omits effort unless asked,
+    // so that default applies. Thinking can be disabled at high or below.
     matches: /^claude-haiku-5-5(?:$|-)/,
     label: 'Claude Haiku 5.5',
     contextWindow: 1_000_000,
@@ -309,10 +314,10 @@ const CATALOG_ENTRIES = Object.freeze([
     effortLevels: STANDARD_EFFORT,
     thinking: 'always-on',
     sampling: 'default-only',
-    lifecycle: 'limited-availability',
-    // Anthropic no longer publishes a separate Preview price in the current
-    // table. Use the successor Mythos family rate, but label it as an estimate
-    // rather than presenting it as an exact catalog price.
+    // Deprecated on 2026-06-09. Retirement is not announced, and access is
+    // still limited. Anthropic no longer publishes a separate Preview price.
+    // Use the successor Mythos family rate and label it as an estimate.
+    lifecycle: 'deprecated',
     pricing: FABLE_PRICING,
     pricingSource: 'family-estimate',
     provenance: 'anthropic-thinking',
@@ -320,8 +325,8 @@ const CATALOG_ENTRIES = Object.freeze([
   {
     // Thinking cannot be disabled on Opus 5.5 at any effort level, so it takes
     // the 'always-on' rule (omit the field; `--thinking off` is rejected).
-    // Its API default effort is medium, one level below every other model;
-    // the runner omits effort unless asked, so that default applies as-is.
+    // Its API default effort is medium, shared with Haiku 5.5. The runner
+    // omits effort unless asked, so that default applies as-is.
     matches: /^claude-opus-5-5(?:$|-)/,
     label: 'Claude Opus 5.5',
     contextWindow: 1_000_000,
@@ -395,6 +400,8 @@ const CATALOG_ENTRIES = Object.freeze([
     provenance: 'anthropic-legacy-4-6-pages',
   },
   {
+    // Deprecated 2026-11-23. The deprecations page lists a tentative
+    // retirement of 2027-01-22. The recommended replacement is claude-opus-5-5.
     matches: /^claude-opus-4-5(?:$|-)/,
     label: 'Claude Opus 4.5',
     contextWindow: 200_000,
@@ -402,21 +409,9 @@ const CATALOG_ENTRIES = Object.freeze([
     effortLevels: BASE_EFFORT,
     thinking: 'manual-only',
     sampling: 'supported',
-    lifecycle: 'active',
+    lifecycle: 'deprecated',
     pricing: OPUS_PRICING,
     provenance: 'anthropic-effort',
-  },
-  {
-    matches: /^claude-opus-4-1(?:$|-)/,
-    label: 'Claude Opus 4.1',
-    contextWindow: 200_000,
-    maxOutputTokens: 32_000,
-    effortLevels: null,
-    thinking: 'manual-only',
-    sampling: 'supported',
-    lifecycle: 'deprecated',
-    pricing: LEGACY_OPUS_PRICING,
-    provenance: 'anthropic-model-deprecations',
   },
   {
     matches: /^claude-haiku-4-5(?:$|-)/,
@@ -428,18 +423,6 @@ const CATALOG_ENTRIES = Object.freeze([
     sampling: 'supported',
     lifecycle: 'active',
     pricing: HAIKU_PRICING,
-    provenance: 'anthropic-models-overview',
-  },
-  {
-    matches: /^claude-sonnet-4-5(?:$|-)/,
-    label: 'Claude Sonnet 4.5',
-    contextWindow: 200_000,
-    maxOutputTokens: 64_000,
-    effortLevels: null,
-    thinking: 'manual-or-none',
-    sampling: 'supported',
-    lifecycle: 'active',
-    pricing: SONNET_PRICING,
     provenance: 'anthropic-models-overview',
   },
 ]);

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bridge fingerprint and model catalog refresh — November 30, 2026</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #eef3f8; color: #203446; font: 17px/1.7 system-ui, sans-serif; }
+      main { max-width: 980px; margin: 42px auto; padding: 46px 54px; background: white; border-radius: 24px; box-shadow: 0 18px 65px #243d5512; }
+      .eyebrow { color: #276d66; text-transform: uppercase; letter-spacing: 0.13em; font-size: 12px; font-weight: 750; }
+      h1 { font-size: 36px; line-height: 1.2; letter-spacing: -0.03em; }
+      h2 { font-size: 24px; margin-top: 38px; border-top: 1px solid #dce5ed; padding-top: 24px; }
+      code { background: #f0f4f7; border-radius: 5px; padding: 2px 5px; font-size: 0.85em; }
+      a { color: #186e9b; }
+      table { border-collapse: collapse; width: 100%; margin: 16px 0 8px; }
+      th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e3ebf2; }
+      th { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #5b7083; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">Claude playground · November 30, 2026</div>
+      <h1>Bridge fingerprint and model catalog refresh</h1>
+      <p>
+        The saved Claude Code fingerprint is now <strong>2.1.333</strong>, the same version as the
+        local client and the latest npm release. Official model pages were checked the same evening.
+        No new model identifier was added. Live answers could not be completed because the 5-hour
+        usage window was already full. It resets at <strong>8:50 PM Pacific</strong> tonight.
+      </p>
+      <p>
+        The work sits on branch <code>codex/fingerprint-refresh-2026-11-30</code> in
+        <code>/Users/alanman/Developer/claude-local-bridge-playground</code>. It has not been committed
+        or pushed. The Markdown twin is
+        <a href="bridge-maintenance-2026-11-30.md">bridge-maintenance-2026-11-30.md</a>.
+      </p>
+
+      <h2>Fingerprint</h2>
+      <table>
+        <tr><th>Field</th><th>November 11</th><th>November 30</th></tr>
+        <tr><td>Claude Code</td><td>2.1.322</td><td>2.1.333</td></tr>
+        <tr><td>User agent</td><td>claude-cli/2.1.322 (external, sdk-cli)</td><td>claude-cli/2.1.333 (external, sdk-cli)</td></tr>
+        <tr><td>Runtime</td><td>v26.12.1</td><td>v26.12.1</td></tr>
+        <tr><td>Library</td><td>0.128.0</td><td>0.128.0</td></tr>
+      </table>
+      <p>
+        A billing block was seen in the capture and was not saved. Later checks will still report
+        that the block is present in the live client and absent from the saved fallback. Headers and
+        the version match.
+      </p>
+
+      <h2>Catalog</h2>
+      <p>
+        Revision <code>2026-11-30-lifecycle-refresh</code>. The default model is still
+        <code>claude-sonnet-5</code>. Opus 5.5 and Haiku 5.5 default to medium effort when the runner
+        does not send an effort level. Sonnet 4.5 and Opus 4.1 were removed because they are retired.
+        Opus 4.5 and Mythos Preview stay selectable and are labeled deprecated.
+      </p>
+      <p>
+        Pages checked: <a href="https://platform.claude.com/docs/en/about-claude/models/overview">models overview</a>,
+        <a href="https://platform.claude.com/docs/en/about-claude/pricing">pricing</a>,
+        <a href="https://platform.claude.com/docs/en/build-with-claude/effort">effort</a>,
+        <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">thinking</a>, and
+        <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">deprecations</a>.
+      </p>
+
+      <h2>Installed hosts</h2>
+      <p>
+        Snapshot
+        <code>/Users/alanman/Library/Application Support/Claude Bridge Lab/releases/2026-12-01T02-10-32-509Z-7912b2</code>.
+        152 source files match the checkout in the standalone snapshot and both dedicated extensions.
+      </p>
+      <table>
+        <tr><th>Mode</th><th>Port</th><th>What the request returned</th></tr>
+        <tr><td>Standalone</td><td>11467</td><td>HTTP 429, rate limit. The 5-hour window was rejected.</td></tr>
+        <tr><td>Desktop</td><td>11447</td><td>The first three requests were an empty HTTP 500. A later start returned HTTP 429.</td></tr>
+        <tr><td>Browser</td><td>11457</td><td>HTTP 429 after the local editor was signed in.</td></tr>
+      </table>
+      <p>
+        Streaming and the file-list tool loop were skipped after the first rejection. All three managed
+        jobs were stopped afterward, which is how they were found. Port 11437 stayed quiet.
+      </p>
+
+      <h2>Checks</h2>
+      <ul>
+        <li>The first preparation run failed the old 2.1.322 version pin, and its 30-second full-suite wrapper also failed.</li>
+        <li>After the pin moved to 2.1.333: 207 focused tests passed, then 1,401 full tests passed.</li>
+        <li>Starlark verification: 128 passed.</li>
+        <li>Lint, documentation parity, and formatting passed.</li>
+        <li>The T3 launcher advertised 10 models and accepted each selection. T3 itself was not open, so the on-screen menu was not inspected.</li>
+      </ul>
+    </main>
+  </body>
+</html>

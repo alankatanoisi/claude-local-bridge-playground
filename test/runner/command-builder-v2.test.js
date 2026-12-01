@@ -370,7 +370,7 @@ describe('command-builder v2: generated runner commands parse and satisfy CLI in
       { model: { id: 'claude-mythos-preview', effort: 'xhigh' } },
       { model: { id: 'claude-fable-5', thinking: 'off' } },
       { model: { id: 'claude-opus-5', thinking: 'off', effort: 'max' } },
-      { model: { id: 'claude-sonnet-4-5', thinking: 'adaptive' } },
+      { model: { id: 'claude-haiku-4-5', thinking: 'adaptive' } },
       { model: { id: 'claude-sonnet-5', temperature: '0.5' } },
       { model: { id: 'claude-haiku-4-5', maxTokens: 100000 } },
       { shell: 'ask', shellTimeout: 50 },

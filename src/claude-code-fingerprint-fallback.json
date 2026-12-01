@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-11-11",
-  "claudeCodeVersion": "2.1.322",
+  "verifiedAt": "2026-11-30",
+  "claudeCodeVersion": "2.1.333",
   "stableHeaders": {
     "accept": "application/json",
     "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "anthropic-dangerous-direct-browser-access": "true",
-    "user-agent": "claude-cli/2.1.322 (external, sdk-cli)",
+    "user-agent": "claude-cli/2.1.333 (external, sdk-cli)",
     "x-app": "cli",
     "x-stainless-arch": "arm64",
     "x-stainless-lang": "js",

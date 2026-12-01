@@ -163,10 +163,10 @@ describe('FG-H catalog bookkeeping', () => {
   // staleness report would be a lie. Pinning (fingerprint, version) as a PAIR
   // makes editing the data without re-dating it a hard failure.
   it('FG-H3: changing catalog facts requires bumping CATALOG_VERSION', () => {
-    // Re-pinned 2026-09-26 when Fable 5.1, Mythos 5.1, and Opus 5.5 were added
-    // and the Opus 4.6 / Sonnet 4.6 limits were corrected to 1M / 128K.
-    const PINNED_FINGERPRINT = '16fa1f265932103c';
-    const PINNED_VERSION = '2026-09-26-fable-5-1-opus-5-5';
+    // Re-pinned 2026-11-30 when retired Sonnet 4.5 and Opus 4.1 left the catalog
+    // and Opus 4.5 plus Mythos Preview were marked deprecated.
+    const PINNED_FINGERPRINT = 'b7f81ca20ace796e';
+    const PINNED_VERSION = '2026-11-30-lifecycle-refresh';
 
     if (catalogFingerprint() !== PINNED_FINGERPRINT) {
       assert.notEqual(

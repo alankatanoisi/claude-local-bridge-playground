@@ -3,10 +3,11 @@
 /**
  * Model pricing table — estimate only, for budget warnings and usage summaries.
  *
- * Rates are USD per million tokens. Cache rates follow Anthropic's public
- * multipliers for the 1-hour TTL the runner pins (see RUNNER_CACHE_CONTROL in
- * run.js): cache writes (creation) are 2.0x base input, cache reads are 0.1x
- * base input.
+ * Rates are USD per million tokens. The catalog stores each model's published
+ * 1-hour cache-write rate and cache-read rate (see RUNNER_CACHE_CONTROL in
+ * run.js). Those rates are not a single multiplier: some current models use
+ * 0.025x or 0.05x cache reads, and Haiku 5.5 has a higher tier above 100K
+ * prompt tokens.
  */
 
 // P1-07: rates now come from the single versioned catalog (model-catalog.js)
