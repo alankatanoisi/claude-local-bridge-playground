@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unfinished work, from the reviewer seat · November 30, 2026</title>
+  <style>
+    :root {
+      --ink: #1c2833;
+      --muted: #52616e;
+      --line: #d5dee6;
+      --paper: #f4f7f8;
+      --card: #ffffff;
+      --accent: #1f6f78;
+      --now: #8a3b12;
+      --now-bg: #fde8dc;
+      --open: #1d4e89;
+      --open-bg: #e7f0fa;
+      --warn: #6b4e12;
+      --warn-bg: #f8efd4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.6 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    }
+    header, main { max-width: 980px; margin: 0 auto; padding: 28px 22px; }
+    header { padding-bottom: 0; }
+    .kicker {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    h1 { font-size: 34px; line-height: 1.15; margin: 8px 0 10px; }
+    h2 {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 22px;
+      margin: 36px 0 10px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 18px; margin: 22px 0 6px; }
+    p, li { overflow-wrap: anywhere; }
+    a { color: var(--accent); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      background: #e8eef2;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .lede { font-size: 19px; }
+    .meta, .note { color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; }
+    nav {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 12px 16px;
+      margin: 18px 0;
+    }
+    nav ol { margin: 8px 0 0; padding-left: 20px; }
+    nav a { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 15px; }
+    .callout {
+      background: var(--now-bg);
+      border-left: 4px solid var(--now);
+      padding: 12px 16px;
+      margin: 16px 0;
+    }
+    .callout strong { font-family: ui-sans-serif, system-ui, sans-serif; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); margin: 12px 0 18px; font-size: 15px; }
+    th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 8px 10px; }
+    th { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 13px; letter-spacing: 0.03em; color: var(--muted); }
+    .wrap { overflow-x: auto; }
+    .pill {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--open-bg);
+      color: var(--open);
+    }
+    .pill.now { background: var(--now-bg); color: var(--now); }
+    .pill.yours, .pill.review { background: var(--warn-bg); color: var(--warn); }
+    .pill.parked, .pill.retired { background: #eceff1; color: #45525c; }
+    dl { display: grid; grid-template-columns: 9em 1fr; gap: 6px 12px; }
+    dt { font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 14px; }
+    dd { margin: 0; }
+    footer { color: var(--muted); font-size: 14px; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="kicker">Cursor review · Claude Local Bridge playground</div>
+    <h1>Unfinished work, from the reviewer seat</h1>
+    <p class="lede">A map of what is unfinished, waiting on you, parked for months, or retired on purpose, so the next session is a choice.</p>
+    <p class="meta">November 30, 2026, Pacific time. Source read: <code>main</code> at <code>54b98f9</code>. Agent copy: <a href="cursor-unfinished-work-inventory-2026-11-30.md">cursor-unfinished-work-inventory-2026-11-30.md</a>.</p>
+  </header>
+  <main>
+    <p>Claude and Codex each committed a catalog earlier this evening. Those files stay as they are. This page is the reviewer pass: I read both catalogs, then re-opened the code and GitHub for the claims that change what to do next.</p>
+    <ul>
+      <li>Claude’s longer narrative, 73 cards: <a href="unfinished-work-inventory-2026-11-30.html">unfinished-work-inventory-2026-11-30.html</a></li>
+      <li>Codex’s catalog, other repository: <a href="https://github.com/alankatanoisi/codex-local-bridge-playground/blob/main/docs/codex-unfinished-work-inventory-2026-11-30.md">codex-unfinished-work-inventory-2026-11-30.md</a></li>
+    </ul>
+
+    <nav>
+      <strong>On this page</strong>
+      <ol>
+        <li><a href="#next">Where to go next</a></li>
+        <li><a href="#words">Words used here</a></li>
+        <li><a href="#before">Before a long project</a></li>
+        <li><a href="#github">GitHub still open</a></li>
+        <li><a href="#runner">Runner gaps checked in source</a></li>
+        <li><a href="#records">Runner gaps from the records</a></li>
+        <li><a href="#starlark">Starlark</a></li>
+        <li><a href="#bridge">Bridge and editors</a></li>
+        <li><a href="#docs">Docs and learning pages</a></li>
+        <li><a href="#parked">Parked labs and side projects</a></li>
+        <li><a href="#codex">Codex fork</a></li>
+        <li><a href="#retired">Retired on purpose</a></li>
+        <li><a href="#checks">What was checked</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="next">Where to go next</h2>
+    <div class="callout">
+      <strong>First, outside the repository.</strong>
+      The playground GitHub repo is public, and one login value from August is still in Git history. Confirm in the Claude account that the login was revoked. The value is not printed on this page. See <a href="#n1">N1</a>.
+    </div>
+    <p>After that, pick one lane. Each one is a real project. Doing all three in one sitting will tangle them.</p>
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr><th>If you want…</th><th>Start here</th><th>What you gain</th><th>What you give up</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>A small programming task on code everyone can see</td>
+            <td><strong>R1.</strong> Make the coordinator’s verify phase able to come back failed</td>
+            <td>The files are on <code>main</code>. A fake local model is enough. You relearn the loop without a paid campaign</td>
+            <td>You do not resume Starlark, and you do not refresh the editor connection</td>
+          </tr>
+          <tr>
+            <td>To learn how a bounded plan drives many workers</td>
+            <td><strong>S1.</strong> Fix the two medium bugs on the Starlark resume branch, after you locate any patch that exists only on your Mac</td>
+            <td>The October review already says what is wrong. Landing it finishes a months-long thread</td>
+            <td>The branch is not <code>main</code>. A live matrix spends money. A missing Mac-only patch has to be found or rewritten</td>
+          </tr>
+          <tr>
+            <td>The editors to talk to Claude again after time away</td>
+            <td><strong>B1.</strong> Refresh the compatibility fingerprint, then send one tiny request through the host you actually use</td>
+            <td>You find out whether the November 11 connection still works</td>
+            <td>This is upkeep. The fingerprint will drift again. It teaches less about the agent loop</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>My recommendation: after the account check, do <strong>R1</strong> on published <code>main</code>. The Mac-only finish-verification experiment (Claude’s QA-01) teaches a similar lesson and may already be further along, and it lives in a folder this cloud checkout cannot see. Copy that folder aside before another agent edits the Mac checkout. Then build R1 where the history is shared.</p>
+
+    <h2 id="words">Words used here</h2>
+    <dl>
+      <dt>Main</dt><dd>The default line of Git history. This playground normally commits straight to <code>main</code>.</dd>
+      <dt>Branch</dt><dd>A named side line of that history.</dd>
+      <dt>Pull request</dt><dd>A GitHub page asking to merge a branch. Several old ones are still open.</dd>
+      <dt>Worktree</dt><dd>A second folder checked out from the same history. Your Mac has had several. This cloud machine has only the <code>main</code> folder.</dd>
+      <dt>Bridge</dt><dd>The local service that forwards model requests with your Claude login.</dd>
+      <dt>Runner</dt><dd>The loop that asks the model, runs tools, and sends results back.</dd>
+      <dt>Coordinator</dt><dd>The runner piece that can split work across several workers and then ask one of them to check the result.</dd>
+      <dt>Starlark</dt><dd>The separate lab where a small program describes jobs and a host runs them with budgets and records.</dd>
+      <dt>ACP</dt><dd>Agent Client Protocol. How T3 Code and the editor talk to the runner.</dd>
+      <dt>Fingerprint</dt><dd>The compatibility stamp sent with a model request so it looks like a current Claude Code client.</dd>
+    </dl>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill now">Now</span></td><td>Do this before choosing a long project</td></tr>
+          <tr><td><span class="pill">Open</span></td><td>A specific gap is visible in published code or a current handoff</td></tr>
+          <tr><td><span class="pill">Partial</span></td><td>Useful behavior exists and a named piece is still unfinished</td></tr>
+          <tr><td><span class="pill review">Review</span></td><td>A review, or a decision to land a branch, is waiting</td></tr>
+          <tr><td><span class="pill yours">Yours</span></td><td>Only you can choose. An agent should not guess</td></tr>
+          <tr><td><span class="pill parked">Mac-only</span></td><td>Described from your computers. This cloud checkout does not contain the files</td></tr>
+          <tr><td><span class="pill">Check again</span></td><td>A live test once passed. It has not been repeated since</td></tr>
+          <tr><td><span class="pill parked">Housekeeping</span></td><td>The useful change already landed. Closing the GitHub item is the leftover</td></tr>
+          <tr><td><span class="pill parked">Parked</span></td><td>Written down for later. It is not a queue</td></tr>
+          <tr><td><span class="pill retired">Retired</span></td><td>Dropped on purpose. Leave it there</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Fifty-eight rows are in the tables below. The Codex fork is a separate list at the end.</p>
+
+    <h2 id="before">Before a long project</h2>
+
+    <h3 id="n1">N1 · The August login is still in public history <span class="pill now">Now</span></h3>
+    <p>The GitHub repository <code>alankatanoisi/claude-local-bridge-playground</code> is public. On November 30 I counted credential-shaped strings without printing them. The current evidence file is clean. The parent of commit <code>39ec363</code> is still an ancestor of <code>main</code> and still contains one 108-character value. The August architecture review records this as “A removed credential remains in Git history.”</p>
+    <p>Confirm in the Claude account that this login was revoked or rotated. Rewriting Git history is a separate decision and is easy to get wrong. Start with the account. I did not print the value, and this page does not link to the old file contents.</p>
+    <p><a href="runner-architecture-progress-review-2026-08-10.md">August architecture review</a></p>
+
+    <h3 id="n2">N2 · Copy aside the Mac-only experiments <span class="pill parked">Mac-only</span></h3>
+    <p>Claude’s inventory, committed at 4:07pm Pacific as <code>54b98f9</code>, says your Mac checkout had uncommitted files, including a finish-verification prototype on the worktree <code>codex/verify-finish-offline-2026-11-11</code>, and that a Starlark isolation patch was recorded and then not found in the folders they searched.</p>
+    <p>This cloud machine’s checkout is clean <code>main</code>, with one worktree and no stashes. I cannot see those Mac folders. Before the next agent edits the Mac copy, copy the uncommitted work somewhere safe and write down which folder it came from. Claude’s cards GIT-05, QA-01, and STAR-03 are the longer write-up.</p>
+
+    <h3 id="n3">N3 · The November 12 shell change has no Cursor review yet <span class="pill review">Review</span></h3>
+    <p>Commit <code>f8b8661</code> (pull request #34) gives every fast-shell command its own Bash process. The handoff at the repository root says this landed code is not yet Cursor-reviewed. The team charter says landed runner code gets that review.</p>
+    <p>The same handoff already lists leftovers that were seen and left alone:</p>
+    <ol>
+      <li>A command that makes Bash exit can run twice on the fast path.</li>
+      <li>A command can misreport success by printing the end-of-output marker itself.</li>
+      <li>Variable indirection inside one command (<code>f=vault/ID_RSA; cat $f</code>) still reaches a protected fixture. That matches the written limit: the scanner is not a full shell parser.</li>
+      <li>One older test fails if the fast-path environment variable is turned on for the whole suite.</li>
+    </ol>
+    <p>Claude’s card SEC-02 also mentions a startup-file issue and a child process that survives a timeout, from a later local review. Those notes are not in the published handoff, and they are not in this checkout. Treat them as Mac-only until the file is found.</p>
+    <p><a href="../HANDOFF-persistent-shell-single-use-2026-11-12.md">Published shell handoff</a></p>
+
+    <h2 id="github">GitHub, still open on November 30</h2>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>ID</th><th>What</th><th>Status</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>G1</td>
+            <td>Draft pull request <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/32">#32</a>, the October 20 Starlark review</td>
+            <td><span class="pill review">Review</span></td>
+            <td>The review is done. The branch it targets is not ready for <code>main</code>. See S1</td>
+          </tr>
+          <tr>
+            <td>G2</td>
+            <td>Pull request <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/30">#30</a>, fingerprint 2.1.287</td>
+            <td><span class="pill parked">Housekeeping</span></td>
+            <td><code>main</code> already has 2.1.322. Close it when you next tidy GitHub</td>
+          </tr>
+          <tr>
+            <td>G3</td>
+            <td>Pull request <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/26">#26</a>, case-variant path safety</td>
+            <td><span class="pill parked">Housekeeping</span></td>
+            <td>The code objective landed later as #33. Close it after a glance at any doc edits you still want</td>
+          </tr>
+          <tr>
+            <td>G4</td>
+            <td>Draft pull request <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/21">#21</a>, July orchestration study revision</td>
+            <td><span class="pill yours">Yours</span></td>
+            <td>The draft is far behind <code>main</code>. Keep any research correction you still care about, then close the draft</td>
+          </tr>
+          <tr>
+            <td>G5</td>
+            <td>Issues <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/issues/18">#18</a> and <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/issues/20">#20</a></td>
+            <td><span class="pill parked">Housekeeping</span></td>
+            <td>Both are July 9 chat tests (“just testing gchat”). They are not work</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Branches whose tips are not in main</h3>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>Branch</th><th>Dated tip</th><th>How to treat it</th></tr></thead>
+        <tbody>
+          <tr><td><code>codex/starlark-resume-2020-2026-09-26</code></td><td>September 26, plus the October review commits</td><td>The real Starlark landing candidate. See S1</td></tr>
+          <tr><td><code>claude/modest-archimedes-4J6GK</code></td><td>May 31, 2026</td><td>One unmerged memo about fingerprint and billing-header defenses. Read it only if you want that note. It is not a build</td></tr>
+          <tr><td><code>claude/runner-lane-impl-a73rlr</code></td><td>June 30, 2026</td><td>A docs refresh from midsummer. Later edits to the README and command builder superseded the reason to merge it whole</td></tr>
+          <tr><td><code>claude/test-gaps-coverage-6t9dro</code></td><td>August 8, 2026</td><td>The tip is not an ancestor of <code>main</code>, and the same test filenames already exist on <code>main</code>. Compare before assuming the branch has new tests</td></tr>
+          <tr><td><code>copilot/analyze-test-coverage</code> and <code>…-again</code></td><td>May 2026</td><td>Old coverage attempts. Mine only if you start a coverage sweep</td></tr>
+          <tr><td><code>copilot/research-protocol-parity-clause-p</code></td><td>one README commit</td><td>A use-case note. Fold in only if you are rewriting the README</td></tr>
+          <tr><td><code>copilot/fix-analyze-job-failure</code></td><td>an “Initial plan” commit</td><td>No file difference against <code>main</code>. Drop it</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="runner">Runner gaps I re-checked in source today</h2>
+    <p>These are on published <code>main</code>. A fake bridge is enough for the first three. No Claude login is required to write the test.</p>
+
+    <h3 id="r1">R1 · Verify is marked completed even when the check fails <span class="pill">Open</span></h3>
+    <p>In <code>src/runner/coordinator.js</code> the execute phase can be <code>completed</code> or <code>failed</code>. The verify phase always emits <code>status: 'completed'</code> after the checker returns, and the final result sets <code>error: null</code>. A failed or inconclusive check currently looks like a finished success.</p>
+    <p>A good first test: a scripted worker that says the task failed, with the run recorded as failed, and the summary pointing at evidence a person can open.</p>
+
+    <h3>R2 · A plausible failed claim can still enter the spec <span class="pill">Open</span></h3>
+    <p><code>src/runner/coordinator-spec-compiler.js</code> drops a short, vague summary. A long summary, or anything in a <code>claims</code> array, is copied into the implementation spec. A worker that failed and wrote a confident paragraph is not filtered by success or failure.</p>
+    <p>The older <code>synthesizeSpec</code> helper, marked deprecated, still pastes rejected research text back into the spec when a digest exists.</p>
+
+    <h3>R3 · A transport retry spends one of the task’s steps <span class="pill">Open</span></h3>
+    <p>The model loop is <code>for (let step = 1; step &lt;= steps; step++)</code>. On a temporary bridge error the code continues, which moves to the next step number. A one-step run can burn its only step on a retry and never do the task. Separate the retry budget from the task-step budget, then test a one-step run that hits one temporary failure and still finishes.</p>
+
+    <h3>R4 · Nested skills are invisible <span class="pill">Open</span></h3>
+    <p><code>src/runner/skills/skills-index.js</code> lists only <code>*.md</code> files sitting directly in <code>.bridge-runner/skills</code> or <code>.cursor/skills</code>. A folder named <code>something/SKILL.md</code>, which is the usual skill package, is skipped. Add one disposable nested skill and load it through the normal tool.</p>
+
+    <h3>R5 · Managed worktrees sit inside a denied folder <span class="pill">Open</span></h3>
+    <p><code>enter_worktree</code> creates the directory under <code>~/.bridge-runner/worktrees/</code>. <code>safety.js</code> denies any path that contains a <code>.bridge-runner</code> segment. Ordinary file tools then refuse the worktree the runner just created. The fix has to keep the deny rule for sessions, traces, and credentials, and allow only the one worktree root the run chose. I confirmed the two locations in source. I did not re-run the August live probe.</p>
+
+    <h3>R6 · Two speed helpers have no caller <span class="pill">Open</span></h3>
+    <p>Nothing in <code>src/</code> imports <code>tool-prefetch.js</code> or <code>streaming-write.js</code>. They are built and unused. Either wire one to a measured win, or retire it so the next reader does not think it is part of the loop.</p>
+
+    <h3>R7 · Fast-shell leftovers <span class="pill">Open</span></h3>
+    <p>See N3. The single-use design should stay. The four published leftovers each need your yes before anyone builds them. The cross-call protection itself is the part that landed.</p>
+
+    <h2 id="records">Runner gaps I am carrying from the records</h2>
+    <p>I did not re-run these experiments today. The write-ups are still the best map, and nothing later on <code>main</code> claims they were closed.</p>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>ID</th><th>What remains</th><th>Status</th><th>Record</th></tr></thead>
+        <tbody>
+          <tr><td>R8</td><td>Resume should return to the same worktree. The tool still describes a fresh branch. Startup order versus saved-session restore was an August finding</td><td><span class="pill">Open</span></td><td><a href="runner-architecture-progress-review-2026-08-10.md">August architecture review</a></td></tr>
+          <tr><td>R9</td><td>Central redaction exists. The September audit named modern credential formats and generic private-key blocks that the patterns still miss. Test files use short fake markers; that is not the gap</td><td><span class="pill">Partial</span></td><td><a href="../SECURITY.md">SECURITY.md</a>, <code>src/runner/safety.js</code></td></tr>
+          <tr><td>R10</td><td>Case-variant protected paths landed (#33, November). Sibling writes through symbolic links and hard links, and a case-sensitive disk, are still the older Safari leftovers</td><td><span class="pill">Partial</span></td><td><a href="../HANDOFF-safari-3-remediation-plan-2026-07-25.md">Safari plan</a></td></tr>
+          <tr><td>R11</td><td>The ledger can reconcile many interrupted runs. Named leftovers: a falsely healthy resume, guard asymmetry, replay wording, and a kill that leaves an effect with no receipt</td><td><span class="pill">Partial</span></td><td><a href="../HANDOFF-f6-ledger-aware-resume-2026-07-31.md">Ledger-aware resume</a></td></tr>
+          <tr><td>R12</td><td>The in-process budget broker reserves tokens. Cache-aware dollar limits, limits that survive a new process, and a final cost receipt are still open</td><td><span class="pill">Partial</span></td><td><code>src/runner/budget-broker.js</code></td></tr>
+          <tr><td>R13</td><td>The coordinator can batch dependent jobs. A record you can resume, stable outputs passed to the next job, and cancellation that reaches the children are still open</td><td><span class="pill">Partial</span></td><td><code>src/runner/coordinator.js</code></td></tr>
+          <tr><td>R14</td><td>Golden replays: nine cases, checklist scoring fixed in November. Growing toward a deeper set of ordinary failures is a choice, not a defect in the nine</td><td><span class="pill">Partial</span></td><td><a href="../HANDOFF-golden-eval-he06-thermo-nuclear-2026-09-06.md">Golden review</a></td></tr>
+          <tr><td>R15</td><td>Searchable history landed. The September 10 closure left Lows 4–6 open: the live history array, stub-only headline wording, and range labels that look like real addresses</td><td><span class="pill">Open</span></td><td><a href="../HANDOFF-context-layer-mediums-closed-2026-09-10.md">Context closure</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Also still true, and easy to mistake for a bug: shell stays off unless <code>--allow-shell</code> is set. <code>--no-network</code> is a best-effort scan, not an operating-system firewall. <code>SECURITY.md</code> records both as owner-accepted on August 10, 2026. A stronger sandbox is the parked item P12.</p>
+
+    <h2 id="starlark">Starlark</h2>
+    <h3>S1 · Two medium bugs block the resume branch <span class="pill review">Review</span></h3>
+    <p>Pull request #32 is the October 20 review of <code>codex/starlark-resume-2020-2026-09-26</code>. The main saved-response path worked. Two mediums remain: a disk-write failure can pay for a more expensive planner tier, and cancellation during a real planner rejection can crash instead of recording a clean stop. Five smaller notes follow (exit codes, a closed pipe, tests that write the real runs folder, a duplicated rule, docs owed on landing).</p>
+    <p>Land this only after any Mac-only correction is reconciled. Do not merge the review documents by themselves and call the lab finished.</p>
+
+    <h3>S2 · Lows 5–8 are still open on main <span class="pill">Open</span></h3>
+    <p>I re-read <code>starlark-host/bin/run-experiment.js</code>. Signal handlers in <code>run-abort.js</code> set exit code 130 or 143. The experiment runner then sets <code>process.exitCode = 1</code> when a run failed, which overwrites the signal code. The September 26 low-review asked you to choose Low 8: keep the evaluator off the abort signal (the recommended choice; the evaluator is already time-bounded), or add a distinct “evaluation interrupted” event. That choice is still unanswered in the code.</p>
+
+    <h3>S3 · The matrix-isolation patch <span class="pill parked">Mac-only</span></h3>
+    <p>An October note described a configurable run directory and passing tests. The branch name people would look for still points at unchanged <code>2596b2c</code>. I could not find the patch in this checkout. See N2.</p>
+
+    <h3>S4 · Keep Starlark a separate lab <span class="pill yours">Yours</span></h3>
+    <p>The August decision, reaffirmed in September, was to keep Starlark out of the normal runner. Revisit that only for one concrete workflow that needs it. A searchable join of campaign spend, worker results, and traces (the old “R12”) stays deferred with that decision.</p>
+
+    <h3>S5 · Another paid evaluation <span class="pill yours">Yours</span></h3>
+    <p>The harness exists. A new live matrix, a new worker ranking, or another provider is a new spend decision. Set a dollar ceiling and a scoring sheet before any live run. There is no unfinished harness bug that requires a paid run to discover.</p>
+
+    <h3>S6 · Small lab extensions <span class="pill parked">Parked</span></h3>
+    <p>Trace which worker claim came from which input. Split overlong worker summaries. Narrow auto-repair for the planner. Reopen a second provider. Archive the R11 brief once you accept it. None of these unblock S1.</p>
+
+    <h2 id="bridge">Bridge, models, and the editors</h2>
+    <h3>B1 · Fingerprint is 2.1.322, and later drift notes exist <span class="pill">Open</span></h3>
+    <p><code>src/claude-code-fingerprint-fallback.json</code> says verified on 2026-11-11, Claude Code 2.1.322. Claude’s inventory says report-only checks on November 18 and 26 saw newer local or registry builds. Those later reports were described as local files. I did not repeat a live fingerprint capture. The next maintenance session is: capture the current client, read the diff, then decide whether to update the fallback. Pull request #30 is the old 2.1.287 attempt (G2).</p>
+
+    <h3>B2 · Model catalog upkeep <span class="pill">Partial</span></h3>
+    <p>The November 11 refresh exercised current model names. Per-account availability, price-table accuracy, and whether optional thinking controls are useful here are follow-ups. Check a live model only after you have a bounded task.</p>
+
+    <h3>B3 · Four hosts passed on November 11 <span class="pill">Check again</span></h3>
+    <p>Ordinary VS Code and the three managed T3 modes had a live acceptance that day. I did not repeat it. A second Mac, sleep and wake, and a fresh login are separate checks. The bridge is a VS Code extension and cannot be started in this cloud VM.</p>
+
+    <h3>B4 · Subscription-meter follow-through <span class="pill yours">Yours</span></h3>
+    <p>The bridge forwards meter headers (commit <code>2fc7d92</code>). The November 4 experiment reported one interval and left the cause of entry-point differences open. Another paid comparison is optional. An invariant review of that proxy change is still the right review if you want the forwarding trusted.</p>
+
+    <h3>B5 · The real T3 checklist <span class="pill">Check again</span></h3>
+    <p>Connection cards and scripted ACP tests exist. A person sitting in the real window still has a leftover list: permission cards, question cards, two chats at once, Stop, and recovery. Code for image prompts, Stop, and structured questions is in the tree.</p>
+
+    <h3>B6 · Reloading a session does not refill the editor scrollback <span class="pill">Partial</span></h3>
+    <p><code>session/load</code> in <code>src/runner/acp/agent.js</code> resumes the checkpoint so the model sees history. The comment in that function says replaying past messages into the client is not implemented. The scrollback starts empty. Build this only if the empty scrollback actually bothers you.</p>
+
+    <h3>B7 · Sleep, restart, and the other Mac <span class="pill">Check again</span></h3>
+    <p>November runtime notes left ordinary browser-server launch, vendor-bundled Node, and process reload as machine-specific. Do these when you are at the machine, not from a cloud agent.</p>
+
+    <h2 id="docs">Docs and learning pages</h2>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>ID</th><th>What</th><th>Status</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>D1</td><td>The living roadmap’s “recommended next step” is stale</td><td><span class="pill">Open</span></td><td>Section 13 still says the next build is <code>read_file</code> paging, then <code>ask_user_question</code>. <code>read-file.js</code> already pages with offset and limit. <code>ask_user_question</code> is already in the tool catalog. <a href="runner-expansion-roadmap.md">Roadmap</a></td></tr>
+          <tr><td>D2</td><td>An old assignment note still expects a Linux test failure</td><td><span class="pill">Open</span></td><td><code>docs/runner-expansion-agent-assignments.md</code> says to expect <code>reports signal when process is killed</code> to fail. I ran that test on this Linux VM on November 30. It passed. <code>AGENTS.md</code> already says the old <code>dash</code> wrapper difference was closed</td></tr>
+          <tr><td>D3</td><td>Which command builder you use day to day</td><td><span class="pill yours">Yours</span></td><td>V1 is the one you preferred as the daily page. V2 exists and has drift tests. Pick one as the page you open, and keep the other as a lab</td></tr>
+          <tr><td>D4</td><td>Which document is the front door</td><td><span class="pill yours">Yours</span></td><td><code>README.md</code> is the live one. <code>README-v2.md</code> is a draft beside it. The July concordance still describes older counts. Choose the front door before asking for a big docs rewrite</td></tr>
+          <tr><td>D5</td><td>Hands-on learning pages</td><td><span class="pill parked">Parked</span></td><td>An interactive walk through the loop, a picture of worktrees and branches, a beginner command builder. Pick one confusion you actually hit</td></tr>
+          <tr><td>D6</td><td>Stranded May–August branches</td><td><span class="pill parked">Parked</span></td><td>Listed in the GitHub section. They are history until a specific gap needs them</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>scripts/check-agent-docs.js</code> does exist, and <code>CLAUDE.md</code> says the mirror check runs with <code>npm run check:docs</code>. That part of the doc system is in place. What remains is judgment about stale prose, which is D1 and D2.</p>
+
+    <h2 id="parked">Parked labs and side projects</h2>
+    <p>These have write-ups. None of them is the next session unless you choose it. Months of quiet does not mean the idea was rejected. It means nobody picked it up.</p>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Idea</th><th>Status</th><th>What “starting” would mean</th></tr></thead>
+        <tbody>
+          <tr><td>P1</td><td>Programmatic tool calling and CodeAct (<code>run_block</code>)</td><td><span class="pill parked">Parked</span></td><td>A model-free comparison on the same fixture. A generated-code tool needs an isolation boundary first. The September note says not to build a runner edge into Starlark for this</td></tr>
+          <tr><td>P2</td><td>DBOS half of the crash bake-off</td><td><span class="pill parked">Parked</span></td><td>Same failure points as the July ledger tests, counted the same way</td></tr>
+          <tr><td>P3</td><td>Provider-neutral workers and an agent-as-a-tool study</td><td><span class="pill parked">Parked</span></td><td>The study text landed. The implementation agenda was never started</td></tr>
+          <tr><td>P4</td><td>Jev as a shadow classifier for Starlark rejections</td><td><span class="pill yours">Yours</span></td><td>Shadow mode means it labels and does not decide. Needs a small redacted set and a score. No implementation was found</td></tr>
+          <tr><td>P5</td><td>Route later runs from past cost and evidence</td><td><span class="pill parked">Parked</span></td><td>Needs a question and a score before any new counter</td></tr>
+          <tr><td>P6</td><td>Datadog or OpenTelemetry export</td><td><span class="pill parked">Parked</span></td><td>Local traces exist. An export adapter was a proposal. Start from one measurement you want</td></tr>
+          <tr><td>P7</td><td>Fifteen Apple Shortcuts recipes</td><td><span class="pill parked">Parked</span></td><td>The recipes are written. Installing and using one, with current flags, is the unfinished part</td></tr>
+          <tr><td>P8</td><td>Harbor and Terminal-Bench smoke task</td><td><span class="pill">Check again</span></td><td>The adapter and one task file are in <code>evals/harbor/</code>. A passing job was not re-established today</td></tr>
+          <tr><td>P9</td><td>GitHub Pages and the custom-domain experiment</td><td><span class="pill yours">Yours</span></td><td>Two workflows are still in <code>.github/workflows/</code>. Decide whether any page should be public before turning them on</td></tr>
+          <tr><td>P10</td><td>Self-hosted Actions proof and the container file</td><td><span class="pill parked">Parked</span></td><td><code>Dockerfile</code> and a manual workflow exist. Each needs a host and a reason</td></tr>
+          <tr><td>P11</td><td>Beginner demo against a fake bridge</td><td><span class="pill parked">Parked</span></td><td>The July L1 notes describe it. A repeatable tour of a bad run would make the runner easier to learn</td></tr>
+          <tr><td>P12</td><td>Operating-system sandbox for shell</td><td><span class="pill parked">Parked</span></td><td>July’s sandbox-runtime probe was an experiment. <code>--no-network</code> stays best-effort until you choose a real boundary</td></tr>
+          <tr><td>P13</td><td>Compaction research and provider-side conversation threads</td><td><span class="pill parked">Parked</span></td><td>The runner already builds a shorter view for the next request. Provider-managed threads conflict with the bridge’s own system text and with tools that change mid-run. Measure a latency win before a design</td></tr>
+          <tr><td>P14</td><td>Stronger plan mode</td><td><span class="pill">Partial</span></td><td>Plan mode already records proposed edits instead of writing them. Your standing preference is that a plan be usable without you spelling every step. That depth is unfinished</td></tr>
+          <tr><td>P15</td><td>Promote work into the canonical <code>claude-local-bridge</code> repository</td><td><span class="pill parked">Parked</span></td><td>The playground is the lab. Promotion is a separate, explicit decision. Do not open pull requests against the canonical repo as a side effect of playground work</td></tr>
+          <tr><td>P16</td><td>Codex fork as a place to copy features from</td><td><span class="pill parked">Parked</span></td><td>See the next section. Copy a fix only on purpose, and log it in that repo’s <code>PORTING.md</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="codex">Codex fork, kept separate</h2>
+    <p>The other repository is <code>codex-local-bridge-playground</code>. Its own inventory from this evening is the catalog: T3 setup on the two Macs, transport choice, session recovery, native compaction, permissions, docs, and parked comparisons. I did not rebuild that catalog.</p>
+    <p>I did re-check their top code bug, automatic <code>--continue</code>.</p>
+    <p>In <code>bin/local-bridge-runner.js</code> on that repo, <code>--continue</code> finds the latest <code>.jsonl</code> transcript under <code>~/.bridge-runner/logs/</code> and sets the resume path. In <code>src/runner/run.js</code>, a transcript resume then stops with exit code 1 and the hint “Transcript resume is deprecated. Use --session-id or --session-path.” The flag finds a file and then refuses the kind of file it found. Explicit session-checkpoint resume is a different path and is not this bug.</p>
+    <p>Their recommended fork sequence, which I am not second-guessing: decide the connection you want, run one supervised T3 task with a read, a declined edit, and an approved edit, and fix <code>--continue</code> if you want a bounded code task that needs no live model. Native compaction and private session files are the longer session project.</p>
+    <p>Do not edit both repositories in one session. The working agreement is that one agent holds one working tree, and the two lanes do not share commits.</p>
+
+    <h2 id="retired">Retired on purpose</h2>
+    <p>Leave these alone unless you open the decision again in writing.</p>
+    <ul>
+      <li>Agent profiles and capability profiles (<code>--agent</code>, <code>--profile</code>, <code>--list-agents</code>, <code>--list-profiles</code>). Capability groups replaced them.</li>
+      <li>OpenAI-compatible routes on this playground (<code>/v1/chat/completions</code>, <code>/v1/models</code>). This repo stays on Anthropic <code>/v1/messages</code>. The Codex fork is the other lane.</li>
+      <li>An upstream Anthropic API key as a fallback. The bridge uses the Claude Code login.</li>
+      <li>Carrying shell state from one fast-path command to the next. The November 12 change removed that on purpose.</li>
+      <li>The custom T3 development fork as the main way to connect. Packaged Nightly plus the ACP launcher replaced it.</li>
+      <li>The five-paste-block direction as an experiment to repeat. The dated evidence stays. One of those files is also the historical credential in N1.</li>
+      <li>P0-01 through P0-12 on the July concordance. Those items were closed. New work uses a specific id, not “a P0.”</li>
+    </ul>
+
+    <h2 id="checks">What I checked, and what I did not</h2>
+    <p>Checked on November 30 from this cloud checkout:</p>
+    <ul>
+      <li><code>main</code> matches <code>origin/main</code> at <code>54b98f9</code>.</li>
+      <li>Open GitHub pull requests: #32, #30, #26, #21. Open issues: #18, #20.</li>
+      <li>Remote branches whose tips are not contained in <code>main</code>, listed above.</li>
+      <li>The coordinator verify path, the spec compiler, the step loop’s retry, the skills index, worktree location, the deny segment, the two unused helpers, Starlark’s exit-code overwrite, the fingerprint file, <code>session/load</code>, and the Codex <code>--continue</code> path.</li>
+      <li>Credential-shaped strings, counts and lengths only. Current evidence file: no long value. Parent of <code>39ec363</code>: one 108-character value. Repository visibility: public.</li>
+      <li>One test, <code>reports signal when process is killed</code>, on this Linux VM: passed.</li>
+    </ul>
+    <p>Not checked: your Mac’s uncommitted files; a live model call, fingerprint capture, or T3 click-through; the full 1,400-test suite (Claude’s inventory reports that suite passing on their machine the same day); a line-by-line re-audit of every September low.</p>
+
+    <footer>
+      <p><strong>Handoff.</strong> Folder on this cloud machine: <code>/agent/repos/claude-local-bridge-playground</code>. Your Mac folder is <code>/Users/alanman/Developer/claude-local-bridge-playground</code>. Branch: <code>main</code>. Files: this page and the Markdown twin. Checks: the one bash signal test. Full suite, lint, and format check were not re-run for a docs-only inventory. Risk: N1 stays a real exposure until you confirm the login is dead. N2’s Mac files can be overwritten by the next agent that edits that checkout.</p>
+    </footer>
+  </main>
+</body>
+</html>
