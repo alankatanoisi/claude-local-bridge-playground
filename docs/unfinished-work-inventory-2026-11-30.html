@@ -1,0 +1,2125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A dated, evidence-linked inventory of unfinished, local-only, and parked work in the Claude Local Bridge Playground."
+    />
+    <title>Claude Local Bridge Playground unfinished work inventory</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f6f7f4;
+        --card: #fff;
+        --ink: #152727;
+        --muted: #455957;
+        --line: #d7e0da;
+        --accent: #13534d;
+        --focus: #a94c05;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-size: 1rem;
+        line-height: 1.63;
+      }
+      a {
+        color: var(--accent);
+        text-decoration-thickness: 0.08em;
+        text-underline-offset: 0.18em;
+      }
+      a:hover {
+        text-decoration-thickness: 0.15em;
+      }
+      a:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      button:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .skip-link {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: 2;
+        padding: 0.4rem 0.8rem;
+        background: white;
+        transform: translateY(-200%);
+      }
+      .skip-link:focus {
+        transform: none;
+      }
+      .hero {
+        padding: clamp(2rem, 7vw, 5.75rem) max(1.4rem, calc((100% - 73rem) / 2));
+        background: #173a36;
+        background-image: radial-gradient(ellipse at 85% 0, #28665c 0, transparent 66%);
+        color: #f9fff9;
+        border-bottom: 0.45rem solid #b2cfa8;
+      }
+      .hero .date {
+        font-size: 0.83rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #e0f2dd;
+        font-weight: 700;
+        margin: 0 0 1.1rem;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 500;
+        letter-spacing: -0.035em;
+      }
+      h1 {
+        font-size: clamp(2.35rem, 5.8vw, 5.25rem);
+        line-height: 1.04;
+        max-width: 19ch;
+        margin: 0 0 1.35rem;
+      }
+      .hero p {
+        margin: 0.45rem 0;
+        max-width: 70ch;
+      }
+      .hero a {
+        color: #efffea;
+      }
+      .hero code {
+        background: #325951;
+        color: #fff;
+      }
+      .layout {
+        max-width: 77rem;
+        margin: auto;
+        padding: 2.1rem clamp(1rem, 3vw, 2rem) 4rem;
+        display: grid;
+        grid-template-columns: minmax(13.2rem, 16rem) minmax(0, 1fr);
+        gap: clamp(1.4rem, 4vw, 4rem);
+        align-items: start;
+      }
+      .toc {
+        position: sticky;
+        top: 1rem;
+        max-height: calc(100vh - 2rem);
+        overflow: auto;
+        padding: 1rem 1rem 1rem 0;
+      }
+      .toc h2 {
+        font:
+          750 0.88rem/1.3 system-ui,
+          sans-serif;
+        letter-spacing: 0.055em;
+        text-transform: uppercase;
+        margin: 0 0 0.75rem;
+      }
+      .toc ol {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+      .toc a {
+        display: block;
+        padding: 0.28rem 0;
+        font-size: 0.9rem;
+        line-height: 1.4;
+      }
+      main {
+        min-width: 0;
+      }
+      section {
+        scroll-margin-top: 1.25rem;
+        margin: 0 0 2.85rem;
+      }
+      main h2 {
+        font-size: clamp(1.72rem, 3vw, 2.55rem);
+        line-height: 1.13;
+        margin: 0 0 1rem;
+      }
+      main p {
+        margin: 0.65rem 0 0.95rem;
+      }
+      code {
+        background: #eaf0ed;
+        color: #1c4540;
+        padding: 0.12em 0.25em;
+        border-radius: 0.23rem;
+        overflow-wrap: anywhere;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: var(--card);
+        margin: 1rem 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.94rem;
+      }
+      th,
+      td {
+        padding: 0.7rem 0.9rem;
+        vertical-align: top;
+      }
+      th {
+        color: #163e37;
+        background: #e9f1e9;
+      }
+      tbody tr + tr {
+        border-top: 1px solid var(--line);
+      }
+      .card {
+        scroll-margin-top: 1.25rem;
+        border: 1px solid var(--line);
+        margin: 0 0 0.85rem;
+        background: var(--card);
+        border-radius: 0.75rem;
+        padding: 1.15rem 1.3rem;
+        box-shadow: 0 2px 4px #1c332507;
+      }
+      .card:target {
+        outline: 2px solid var(--accent);
+      }
+      .card h3 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.28rem 0.6rem;
+        font-size: 1.12rem;
+        margin: 0 0 0.55rem;
+        line-height: 1.35;
+      }
+      .item-id {
+        font:
+          700 0.77rem/1.85 ui-monospace,
+          monospace;
+        white-space: nowrap;
+        color: var(--accent);
+      }
+      .card p:last-child {
+        margin-bottom: 0;
+      }
+      .card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.75rem;
+        color: var(--muted);
+        align-items: baseline;
+        font-size: 0.82rem;
+        line-height: 1.5;
+      }
+      .badge {
+        display: inline-block;
+        background: #ecefea;
+        color: #354642;
+        padding: 0.12rem 0.55rem;
+        border-radius: 0.35rem;
+        font-size: 0.8rem;
+        font-weight: 680;
+        white-space: nowrap;
+      }
+      .badge.open {
+        background: #f7e4d9;
+        color: #792e11;
+      }
+      .badge.review {
+        background: #f0e7fb;
+        color: #583984;
+      }
+      .badge.local-only {
+        background: #e2ebfa;
+        color: #23457e;
+      }
+      .badge.decision {
+        background: #f8efd1;
+        color: #654c09;
+      }
+      .badge.partial {
+        background: #e3f1e7;
+        color: #225d43;
+      }
+      .badge.verify {
+        background: #dfeff0;
+        color: #165d61;
+      }
+      .finder {
+        background: #edf3ee;
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        padding: 1.05rem 1.2rem;
+        margin: 0 0 2rem;
+      }
+      .finder h2 {
+        font-family: inherit;
+        font-weight: 700;
+        letter-spacing: 0;
+        font-size: 1.16rem;
+        margin-bottom: 0.65rem;
+      }
+      .status-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.9rem;
+        list-style: none;
+        margin: 0 0 0.85rem;
+        padding: 0;
+      }
+      .status-list li {
+        display: flex;
+        align-items: baseline;
+        gap: 0.35rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .search-controls {
+        display: grid;
+        grid-template-columns: minmax(11rem, 2fr) minmax(7rem, 1fr) minmax(9rem, 1.4fr) auto;
+        gap: 0.6rem;
+        align-items: end;
+      }
+      label {
+        display: block;
+        font-weight: 650;
+        font-size: 0.85rem;
+      }
+      input,
+      select,
+      button {
+        margin-top: 0.2rem;
+        font: inherit;
+        font-size: 0.91rem;
+        min-height: 2.65rem;
+        border: 1px solid #819b92;
+        border-radius: 0.36rem;
+        padding: 0.3rem 0.5rem;
+        background: white;
+        color: var(--ink);
+      }
+      input,
+      select {
+        display: block;
+        width: 100%;
+      }
+      button {
+        cursor: pointer;
+        color: white;
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      #result-count {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin: 0.75rem 0 0;
+      }
+      #empty {
+        border: 1px solid var(--line);
+        background: var(--card);
+        padding: 1rem;
+        border-radius: 0.6rem;
+      }
+      footer {
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+        padding: 1.1rem 0 0;
+      }
+      @media (max-width: 850px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+          padding-top: 1.35rem;
+          gap: 1.2rem;
+        }
+        .toc {
+          position: static;
+          max-height: none;
+          padding: 0.15rem 0 0.9rem;
+          border-bottom: 1px solid var(--line);
+        }
+        .toc ol {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+          gap: 0.1rem 0.65rem;
+        }
+      }
+      @media (max-width: 625px) {
+        .search-controls {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .search-controls label:first-child {
+          grid-column: 1 / -1;
+        }
+        th,
+        td {
+          padding: 0.55rem 0.62rem;
+        }
+        .card {
+          padding: 0.9rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      @media print {
+        .hero {
+          background: white;
+          color: black;
+          padding: 0;
+          border-bottom: 2px solid #555;
+        }
+        .hero .date,
+        .hero a,
+        .hero code {
+          color: black;
+          background: white;
+        }
+        .layout {
+          display: block;
+          padding: 1rem 0;
+        }
+        .toc,
+        .search-controls,
+        #result-count,
+        footer {
+          display: none;
+        }
+        .card,
+        .table-wrap {
+          break-inside: avoid;
+          box-shadow: none;
+        }
+        body {
+          background: white;
+          font-size: 10pt;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the report</a>
+    <header class="hero" id="top">
+      <p class="date"><strong>November 30, 2026</strong></p>
+      <h1>Claude Local Bridge Playground unfinished work inventory</h1>
+      <p>73 entries across 10 areas, with a crosswalk for all 30 assignments on the October board.</p>
+      <p>Runtime and repository baseline <code>f8b8661</code></p>
+      <p><a href="unfinished-work-inventory-2026-11-30.md">Markdown edition</a></p>
+    </header>
+    <div class="layout">
+      <nav class="toc" aria-label="Report contents">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#where-to-pick-up">Where to pick up</a></li>
+          <li><a href="#how-to-read-the-inventory">How to read the inventory</a></li>
+          <li><a href="#github-and-local-work">GitHub and local work</a></li>
+          <li><a href="#safety-and-recovery">Safety and recovery</a></li>
+          <li><a href="#starlark-lab">Starlark lab</a></li>
+          <li><a href="#runner-tools-context-and-performance">Runner tools, context, and performance</a></li>
+          <li><a href="#native-coordinator-and-verification">Native coordinator and verification</a></li>
+          <li><a href="#bridge-models-and-installed-hosts">Bridge, models, and installed hosts</a></li>
+          <li><a href="#t3-code-and-editor-integration">T3 Code and editor integration</a></li>
+          <li><a href="#parked-research-and-mini-projects">Parked research and mini-projects</a></li>
+          <li><a href="#docs-learning-projects-and-process">Docs, learning projects, and process</a></li>
+          <li><a href="#side-projects-and-convenience-workflows">Side projects and convenience workflows</a></li>
+          <li><a href="#october-board-crosswalk">October board crosswalk</a></li>
+          <li><a href="#evidence-and-limits">Evidence and limits</a></li>
+        </ol>
+      </nav>
+      <main id="main">
+        <section id="where-to-pick-up">
+          <h2>Where to pick up</h2>
+          <p>
+            The playground has three substantial directions to choose from.
+            <strong>Improve the everyday runner</strong> if the goal is to make real work easier to trust. Start with
+            the isolated finish-verification experiment or the existing coordinator’s success criteria.
+            <strong>Continue the Starlark lab</strong> if the goal is to learn how a tightly bounded plan can drive many
+            workers. Start by recovering and reconciling the local corrections to the already-reviewed branch.
+            <strong>Return to bridge maintenance</strong> if the immediate goal is a reliable Claude connection from
+            editors and T3 Code. Start with the later fingerprint drift reports and a narrowly scoped compatibility
+            check.
+          </p>
+          <p>
+            Two items deserve attention before choosing a larger direction. Confirm whether the credential recorded in
+            public history was invalidated (<strong>SEC-01</strong>). Preserve the unpublished finish-verification work
+            and locate the temporary Starlark corrections before starting fresh (<strong>GIT-05</strong>,
+            <strong>STAR-03</strong>, <strong>QA-01</strong>). The shared checkout already contains five changes from
+            earlier work. This inventory draws on those records without including those changes in the report commit.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">If you want to learn or improve…</th>
+                  <th scope="col">First contained piece of work</th>
+                  <th scope="col">What would count as progress</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Whether the runner knows when it is finished</td>
+                  <td>
+                    Review <strong>QA-01</strong> and <strong>ORCH-01</strong> together, then choose one bounded
+                    verification path
+                  </td>
+                  <td>
+                    A deliberately unsuccessful run is recorded as unsuccessful, and the outcome points to evidence the
+                    reader can check
+                  </td>
+                </tr>
+                <tr>
+                  <td>Whether orchestration can stop and resume without buying the same work twice</td>
+                  <td>
+                    Reconcile <strong>STAR-02</strong>, <strong>STAR-03</strong>, and <strong>STAR-04</strong> against
+                    current main
+                  </td>
+                  <td>
+                    Simulated interruption reuses the saved result, storage failure stops spending, and tests leave
+                    private experiment folders alone
+                  </td>
+                </tr>
+                <tr>
+                  <td>Whether the bridge is ready for everyday use after time away</td>
+                  <td>Check <strong>BR-01</strong>, <strong>BR-03</strong>, and <strong>ACP-01</strong></td>
+                  <td>
+                    The chosen installed host and model pass a tiny request, a streamed reply, and a real tool-result
+                    round trip
+                  </td>
+                </tr>
+                <tr>
+                  <td>A small, concrete programming task</td>
+                  <td>
+                    Pick <strong>RUN-03</strong> nested skill discovery or <strong>DOC-02</strong> a single
+                    command-builder browser test
+                  </td>
+                  <td>One previously failing ordinary workflow gets a focused regression test</td>
+                </tr>
+                <tr>
+                  <td>A more speculative research question</td>
+                  <td>
+                    Pick <strong>LAB-01</strong> a model-free comparison or <strong>LAB-04</strong> the Jev classifier
+                    study
+                  </td>
+                  <td>Agree on the same task, fixtures, scoring, and stop condition before comparing approaches</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <strong>My preferred sequence</strong> is to confirm the credential status and preserve the local
+            experiments, then use one verification-focused runner task to get reacquainted with the project. Choose the
+            Starlark recovery sequence first if you expect to run another paid campaign. Either choice fits the
+            project’s original purpose as a local research playground.
+          </p>
+        </section>
+        <section id="how-to-read-the-inventory">
+          <h2>How to read the inventory</h2>
+          <p>
+            The <strong>bridge</strong> is the local service that forwards model requests. The
+            <strong>runner</strong> is the loop that asks a model what to do, checks its tool requests, and returns
+            results. The <strong>native coordinator</strong> arranges several runner workers.
+            <strong>Starlark</strong> is a separate lab where a restricted programming language emits job descriptions
+            and a host handles execution, budgets, and records. <strong>Agent Client Protocol (ACP)</strong> connects an
+            editor or T3 Code to the runner.
+          </p>
+          <p>
+            A <strong>branch</strong> is a named line of Git work. A <strong>worktree</strong> is an additional folder
+            checked out from the same Git history. A <strong>pull request</strong> is a request to merge changes,
+            sometimes used here to share review documents. <strong>Main</strong> is the default branch. A
+            <strong>regression test</strong> checks that behavior stays correct after later edits. A
+            <strong>fixture</strong> is disposable input for a test.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Status</th>
+                  <th scope="col">Meaning in this report</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Open</td>
+                  <td>A specific residual has current source or review evidence</td>
+                </tr>
+                <tr>
+                  <td>Partial</td>
+                  <td>Useful behavior exists and a named part of the original goal remains unfinished</td>
+                </tr>
+                <tr>
+                  <td>Review</td>
+                  <td>A concrete review, reconciliation, or landing decision is due</td>
+                </tr>
+                <tr>
+                  <td>Local only</td>
+                  <td>Work or evidence was prepared outside published main</td>
+                </tr>
+                <tr>
+                  <td>Verify</td>
+                  <td>A dated claim has no current acceptance result in the inspected evidence</td>
+                </tr>
+                <tr>
+                  <td>Decision</td>
+                  <td>The next commitment belongs to Alan</td>
+                </tr>
+                <tr>
+                  <td>Parked</td>
+                  <td>An idea or experiment recorded for possible later use</td>
+                </tr>
+                <tr>
+                  <td>Abandoned</td>
+                  <td>A historical direction was deliberately dropped or frozen</td>
+                </tr>
+                <tr>
+                  <td>Superseded</td>
+                  <td>Later work covers the old objective or replaces the original approach</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The item codes let you refer to a single entry when choosing a task. Several old trackers describe the same
+            issue under different names. Those older identifiers appear alongside the relevant entry.
+            <strong
+              >The list includes open residuals, proposed research, and paths that were deliberately retired.</strong
+            >
+            A dated positive result applies to its tested source, machine, and inputs.
+          </p>
+        </section>
+
+        <section class="finder" aria-labelledby="finder-heading">
+          <h2 id="finder-heading">Explore the inventory</h2>
+          <ul class="status-list" aria-label="Entry counts by status">
+            <li><span class="badge abandoned">Abandoned</span><b>2</b></li>
+            <li><span class="badge decision">Decision</span><b>10</b></li>
+            <li><span class="badge local-only">Local only</span><b>3</b></li>
+            <li><span class="badge open">Open</span><b>8</b></li>
+            <li><span class="badge parked">Parked</span><b>20</b></li>
+            <li><span class="badge partial">Partial</span><b>19</b></li>
+            <li><span class="badge review">Review</span><b>3</b></li>
+            <li><span class="badge superseded">Superseded</span><b>2</b></li>
+            <li><span class="badge verify">Verify</span><b>6</b></li>
+          </ul>
+          <div class="search-controls" hidden>
+            <label>Search the cards<input id="query" type="search" placeholder="Try Starlark or HS-01" /></label>
+            <label
+              >Status<select id="status">
+                <option value="">All statuses</option>
+                <option>Abandoned</option>
+                <option>Decision</option>
+                <option>Local only</option>
+                <option>Open</option>
+                <option>Parked</option>
+                <option>Partial</option>
+                <option>Review</option>
+                <option>Superseded</option>
+                <option>Verify</option>
+              </select></label
+            >
+            <label
+              >Area<select id="area">
+                <option value="">All areas</option>
+                <option value="github-and-local-work">GitHub and local work</option>
+                <option value="safety-and-recovery">Safety and recovery</option>
+                <option value="starlark-lab">Starlark lab</option>
+                <option value="runner-tools-context-and-performance">Runner tools, context, and performance</option>
+                <option value="native-coordinator-and-verification">Native coordinator and verification</option>
+                <option value="bridge-models-and-installed-hosts">Bridge, models, and installed hosts</option>
+                <option value="t3-code-and-editor-integration">T3 Code and editor integration</option>
+                <option value="parked-research-and-mini-projects">Parked research and mini-projects</option>
+                <option value="docs-learning-projects-and-process">Docs, learning projects, and process</option>
+                <option value="side-projects-and-convenience-workflows">Side projects and convenience workflows</option>
+              </select></label
+            >
+            <button type="button" id="clear">Clear filters</button>
+          </div>
+          <p id="result-count" role="status">Showing all 73 inventory entries.</p>
+        </section>
+        <p id="empty" hidden>No entries match. Clear the filters or try fewer search terms.</p>
+        <section id="github-and-local-work" data-inventory>
+          <h2>GitHub and local work</h2>
+          <article class="card" id="git-01" data-status="Review">
+            <h3><span class="item-id">GIT-01</span> Starlark invariant review draft</h3>
+            <div class="card-meta">
+              <span class="badge review">Review</span>
+              <span><strong>Last evidence</strong> November 30 GitHub read</span>
+            </div>
+            <p>
+              Pull request #32 is a draft containing review documents. It targets the
+              <strong>Starlark resume branch</strong>, and GitHub reports zero checks on that particular draft. The
+              review has already happened and found blockers. The implementation needs its own reconcile-and-land
+              decision. See <strong>STAR-02</strong> through <strong>STAR-04</strong>.
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/32">Draft review</a>
+            </p>
+          </article>
+          <article class="card" id="git-02" data-status="Superseded">
+            <h3><span class="item-id">GIT-02</span> August protected-path pull request</h3>
+            <div class="card-meta">
+              <span class="badge superseded">Superseded</span>
+              <span><strong>Last evidence</strong> November 30 GitHub read</span>
+            </div>
+            <p>
+              Pull request #26 remains open and conflicting. Its principal code objective was addressed on current main
+              by #33 and November hardening. Its charter and roadmap edits merit a selective comparison if updating the
+              docs. Decide whether to close it after that comparison.
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/26"
+                >Original pull request</a
+              >
+              · <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/33">Merged replacement</a>
+            </p>
+          </article>
+          <article class="card" id="git-03" data-status="Superseded">
+            <h3><span class="item-id">GIT-03</span> October fingerprint pull request</h3>
+            <div class="card-meta">
+              <span class="badge superseded">Superseded</span>
+              <span><strong>Last evidence</strong> November 30 GitHub read</span>
+            </div>
+            <p>
+              Pull request #30 is open and conflicting. It pins Claude Code 2.1.287. Main contains the later 2.1.301 and
+              2.1.322 updates, so the remaining decision is administrative closure. A fresh drift check is a separate
+              maintenance task.
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/30"
+                >Original pull request</a
+              >
+              · <a href="bridge-maintenance-2026-11-11.md">November maintenance</a>
+            </p>
+          </article>
+          <article class="card" id="git-04" data-status="Decision">
+            <h3><span class="item-id">GIT-04</span> July orchestration-study revision</h3>
+            <div class="card-meta">
+              <span class="badge decision">Decision</span>
+              <span><strong>Last evidence</strong> November 30 GitHub read</span>
+            </div>
+            <p>
+              Draft #21 contains the July R2 fact-check on a branch 182 commits behind the baseline and currently
+              conflicting. Main has #22’s consolidation. Compare individual research corrections and choose which still
+              matter before closing the draft or preparing an updated reconciliation. Old green checks apply to that old
+              submission.
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/21">R2 draft</a> ·
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/22">Merged consolidation</a>
+            </p>
+          </article>
+          <article class="card" id="git-05" data-status="Local only">
+            <h3><span class="item-id">GIT-05</span> Preserve local-only work and handoffs</h3>
+            <div class="card-meta">
+              <span class="badge local-only">Local only</span>
+              <span><strong>Last evidence</strong> November 30 filesystem and Git inspection</span>
+            </div>
+            <p>
+              The main checkout has two modified files and three untracked files, including the November 12 shell review
+              and two fingerprint reports. The <code>codex/verify-finish-offline-2026-11-11</code> worktree has 12
+              modified and six untracked files. Its branch tip alone contains none of those edits. Ten registered
+              worktrees were inspected. The September abort, synthesis, and short handoff branch tips are ancestors of
+              main. The Starlark resume branch holds three distinct commits beyond its common base. One named
+              saved-change bundle, called a <strong>stash</strong>, contains Cursor session-state changes. Decide what
+              to preserve, publish, and eventually remove after each owner confirms the work.
+              <a href="../HANDOFF-persistent-shell-single-use-2026-11-12.md">Published shell handoff</a> ·
+              <a
+                href="https://github.com/alankatanoisi/claude-local-bridge-playground/compare/main...codex/starlark-resume-2020-2026-09-26"
+                >Starlark branch comparison</a
+              >
+            </p>
+          </article>
+          <article class="card" id="git-06" data-status="Parked">
+            <h3><span class="item-id">GIT-06</span> Stranded May and June branches</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> November 30 ancestry check</span>
+            </div>
+            <p>
+              The May Copilot coverage branches contain four and three distinct commits respectively (<code
+                >copilot/analyze-test-coverage</code
+              >
+              and <code>copilot/analyze-test-coverage-again</code>). The protocol-parity branch has one distinct
+              use-case document commit. Re-evaluate only the parts that cover a present gap. The old
+              transport-architecture, runner-report, and Harbor harness branch tips are already ancestors of main.
+              Closed #15 is a historical docs-and-builder proposal worth mining only if the present documentation effort
+              needs it.
+              <a
+                href="https://github.com/alankatanoisi/claude-local-bridge-playground/compare/main...copilot/analyze-test-coverage"
+                >Coverage branch</a
+              >
+              ·
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/15">Closed docs proposal</a>
+            </p>
+          </article>
+          <article class="card" id="git-07" data-status="Decision">
+            <h3><span class="item-id">GIT-07</span> Tracker and dependency housekeeping</h3>
+            <div class="card-meta">
+              <span class="badge decision">Decision</span>
+              <span><strong>Last evidence</strong> November 30 GitHub read</span>
+            </div>
+            <p>
+              GitHub lists two open issues, #18 and #20, both titled as Google Chat tests. The retained dependency pull
+              requests #5, #28, and #31 are closed. The unused Jest dependency removal landed separately in October.
+              Decide whether to close the test issues and whether a fresh dependency review serves a real maintenance
+              need. <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/issues/18">Issue #18</a> ·
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/issues/20">Issue #20</a> ·
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/commit/023d056"
+                >Dependency cleanup</a
+              >
+            </p>
+          </article>
+        </section>
+        <section id="safety-and-recovery" data-inventory>
+          <h2>Safety and recovery</h2>
+          <article class="card" id="sec-01" data-status="Open">
+            <h3><span class="item-id">SEC-01</span> Credential invalidation and public history</h3>
+            <div class="card-meta">
+              <span class="badge open">Open</span>
+              <span><strong>Last evidence</strong> November 30 count-only check</span>
+            </div>
+            <p>
+              The August architecture review recorded an accidentally captured Claude login credential. The affected
+              historical revision is still reachable from main. A count-only check found one matching historical file
+              and zero matching current files in the affected report folder. Repository visibility is public. I found no
+              confirmation of invalidation. Confirm revocation or rotation through the account first. Treat any history
+              rewrite or repository secret-scanning configuration as a separate owner decision. Credential values and
+              the affected historical file link are omitted here.
+              <a href="runner-architecture-progress-review-2026-08-10.md">August architecture review</a>
+            </p>
+          </article>
+          <article class="card" id="sec-02" data-status="Open">
+            <h3><span class="item-id">SEC-02</span> Single-use fast shell follow-up</h3>
+            <div class="card-meta">
+              <span class="badge open">Open</span>
+              <span><strong>Last evidence</strong> November 12 local review, checked against November 30 source</span>
+            </div>
+            <p>
+              Merged #34 kept the speed benefit of pre-starting Bash while giving each command a separate process. The
+              later local review recorded a remaining startup-file issue in the opt-in fast path and a child process
+              that survives timeout. The startup environment and cutoff lifecycle are bounded defensive follow-ups.
+              Separately record the known repeat-on-early-exit and output-boundary behavior. Preserve the single-use
+              design.
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/34">Merged change</a> ·
+              <a href="../HANDOFF-persistent-shell-single-use-2026-11-12.md">Published build record</a>
+            </p>
+          </article>
+          <article class="card" id="sec-03" data-status="Partial">
+            <h3><span class="item-id">SEC-03</span> Redaction coverage and old local artifacts</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November 30 source review and September field records</span>
+            </div>
+            <p>
+              Central redaction and private file permissions are implemented. The September audit identified coverage
+              gaps for modern credential formats and generic private-key blocks. The inspected source still lacks the
+              named format coverage. Check synthetic values across whole messages, streamed chunks, structured objects,
+              and exports. Older artifact file modes remain a local verification item. Cross-line tokens, transformed
+              strings, and binary content require separate claims.
+              <a href="../src/runner/safety.js">Safety implementation</a> ·
+              <a href="../src/runner/redaction-boundary.js">Redaction boundary</a> ·
+              <a href="../SECURITY.md">Security policy</a>
+            </p>
+          </article>
+          <article class="card" id="sec-04" data-status="Partial">
+            <h3><span class="item-id">SEC-04</span> File-tool coverage beyond HS-01</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November 30 source and test inventory</span>
+            </div>
+            <p>
+              HS-01, the case-variant protected-path issue, landed in #33 and November follow-ups. Remaining older
+              Safari coverage includes sibling write tools across symbolic links and hard links, testing on a
+              case-sensitive volume, and runner-created worktree composition. A symbolic link points to another path. A
+              hard link is another name for the same file. Start with a current test matrix to avoid redoing existing
+              cases. Historical references include FD-02, FD-13, Safari A5, and HE-01.
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/33">Merged hardening</a> ·
+              <a href="../HANDOFF-safari-3-remediation-plan-2026-07-25.md">Safari remediation plan</a>
+            </p>
+          </article>
+          <article class="card" id="sec-05" data-status="Parked">
+            <h3><span class="item-id">SEC-05</span> External shell isolation research</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> July sandbox experiment and standing scope</span>
+            </div>
+            <p>
+              The sandbox-runtime probe was a research exercise. A <strong>sandbox</strong> restricts what a program can
+              access at the operating-system level. An optional stronger boundary for Bash or generated-code
+              experiments, indirect network-access measurement, and the broader shell canonicalization research remain
+              potential projects. The current <code>--no-network</code> setting is documented as best-effort. FD-11,
+              FD-12, FD-17, and N-5 are related. <a href="srt-sandbox-evaluation-2026-07-31.md">Sandbox experiment</a> ·
+              <a href="../SECURITY.md">Current boundary</a>
+            </p>
+          </article>
+          <article class="card" id="sec-06" data-status="Partial">
+            <h3><span class="item-id">SEC-06</span> Safety receipts and repeatable field evaluations</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> July to September Safari records and November test framework</span>
+            </div>
+            <p>
+              Remaining evidence work includes distinguishing runner denials from model refusals, recording explicit
+              <code>--chaos-ok</code> consent durably, and checking that terminal reasons agree across transcripts,
+              traces, ledgers, output, and exit status. The proposed field program adds a reproducible manifest,
+              normalized evidence bundle, recurring results comparison, cross-model controls, prompt-injection step-cost
+              measurement, and an auto-mode retest. Existing synthetic tests and Phase B records cover slices. Establish
+              missing coverage before booking another live experiment. FD-06–09 and FD-15–22, Safari A8/A9 and Phases
+              B/C. <a href="HANDOFF-safari-future-directions-2026-07-22.md">Future directions</a> ·
+              <a href="../HANDOFF-safari-3-phase-a-progress-2026-07-26.md">Phase A progress</a>
+            </p>
+          </article>
+          <article class="card" id="rec-01" data-status="Partial">
+            <h3><span class="item-id">REC-01</span> Resume classification and interrupted effects</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> current recovery code plus July follow-through</span>
+            </div>
+            <p>
+              The ledger, a chronological record of effects, can reconcile many interrupted operations. The remaining
+              named checks cover a falsely healthy resume after a contract failure (A1-F5), guard asymmetry (C3-2),
+              replay diagnostic vocabulary (A1-F4), and interruption at approval, read, and post-write boundaries. A
+              forcibly terminated process can leave an external effect whose completion was never recorded (A1-F2).
+              Reproduce on disposable data and require evidence before any automatic repeat.
+              <a href="../HANDOFF-f6-ledger-aware-resume-2026-07-31.md">Ledger-aware resume</a> ·
+              <a href="ledger-forensics-sweep-2026-07-31.md">Forensics</a>
+            </p>
+          </article>
+          <article class="card" id="rec-02" data-status="Partial">
+            <h3><span class="item-id">REC-02</span> Deadline, readiness, and per-run files</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November source and host verification</span>
+            </div>
+            <p>
+              The bridge has a socket inactivity timeout and runner cancellation paths. A whole-request deadline,
+              confirmation that a timed-out interactive run actually exits, and a standard way to distinguish a
+              listening server from a model-ready service are separate residuals. Unique paths exist in hosting
+              verification, while operator-selected transcript filenames can accumulate several runs. FD-03–05 and
+              FD-09. <a href="../src/runner/model-client.js">Bridge model client</a> ·
+              <a href="vscode-bridge-t3-verification-2026-11-11.md">Four-host verification</a>
+            </p>
+          </article>
+        </section>
+        <section id="starlark-lab" data-inventory>
+          <h2>Starlark lab</h2>
+          <article class="card" id="star-01" data-status="Partial">
+            <h3><span class="item-id">STAR-01</span> Landed foundation and what remains</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November 30 ancestry check</span>
+            </div>
+            <p>
+              Main has durable campaign budgets, descriptor validation, a deterministic worker, repeated planner and
+              worker trials, synthesis-only recovery, a planner tier ladder, and a plain structured-data plan path. R11
+              worker resume and R14 golden plan snapshots and hashes landed in September, followed by completed-response
+              persistence, disk checkpoint hardening, worker-resume extraction, and synthesis recovery evidence. The
+              September 27 planner-resume and cancellation reconciliation remains off-main.
+              <a href="../starlark-host/README.md">Starlark README</a> ·
+              <a href="../HANDOFF-starlark-r11-2026-09-06.md">September R11 handoff</a> ·
+              <a href="../HANDOFF-synthesis-resume-evidence-2026-09-18.md">Synthesis recovery</a>
+            </p>
+          </article>
+          <article class="card" id="star-02" data-status="Review">
+            <h3><span class="item-id">STAR-02</span> Planner budget and cancellation verdicts</h3>
+            <div class="card-meta">
+              <span class="badge review">Review</span>
+              <span><strong>Last evidence</strong> October 20 independent review, November 30 GitHub check</span>
+            </div>
+            <p>
+              The branch review found the main saved-response path worked. Two medium findings remain in its record. A
+              local storage error can trigger paid escalation to a pricier planner, and cancellation during a genuine
+              planner rejection can crash instead of recording a clean stop. Classify model rejections distinctly from
+              system failures. Recover or review any local correction, then verify both cases with a fake provider
+              before proposing a landing.
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/32">Review findings</a>
+            </p>
+          </article>
+          <article class="card" id="star-03" data-status="Local only">
+            <h3><span class="item-id">STAR-03</span> Matrix isolation correction and temporary evidence</h3>
+            <div class="card-meta">
+              <span class="badge local-only">Local only</span>
+              <span><strong>Last evidence</strong> October 29 completion record and November 30 filesystem check</span>
+            </div>
+            <p>
+              A separate correction added a configurable run directory, collision-safe names, bounded readiness
+              handling, and child cleanup. Its October report recorded 159 Starlark tests and 48 repeated focused runs
+              passing with zero paid calls. The local branch name still points to unchanged <code>2596b2c</code>. The
+              named temporary checkout and evidence directory were absent in this inspection. Locate the recorded patch
+              or recover the work from a preserved copy before treating the correction as available.
+              <a
+                href="https://github.com/alankatanoisi/claude-local-bridge-playground/compare/main...codex/starlark-resume-2020-2026-09-26"
+                >Branch comparison</a
+              >
+              · <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/32">Review draft</a>
+            </p>
+          </article>
+          <article class="card" id="star-04" data-status="Review">
+            <h3><span class="item-id">STAR-04</span> Remaining recovery review lows</h3>
+            <div class="card-meta">
+              <span class="badge review">Review</span>
+              <span><strong>Last evidence</strong> October 20 review</span>
+            </div>
+            <p>
+              Finish checking stop exit statuses in workflow and resume paths, closed-pipe handling when the evaluator
+              stops before reading input, duplicate policy rules, and documentation after landing. Check whether any
+              planner error-classification work is recoverable. A prior port/setup failure and an unexplained extra
+              request and exit 137 have historical records. Later passing runs leave those events unexplained.
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/32">October review</a> ·
+              <a href="../HANDOFF-starlark-laptop-transfer-2026-09-26.md">Transfer handoff</a>
+            </p>
+          </article>
+          <article class="card" id="star-05" data-status="Decision">
+            <h3><span class="item-id">STAR-05</span> The integration decision and evidence layout</h3>
+            <div class="card-meta">
+              <span class="badge decision">Decision</span>
+              <span><strong>Last evidence</strong> August R8 decision and September guides</span>
+            </div>
+            <p>
+              The lab was kept separate from the normal runner under R8. Revisit that decision only for a concrete
+              workflow or a T3-facing action that demonstrably needs it. R12 would connect campaign spend, worker
+              results, job artifacts, and traces in one searchable record. It remains deferred. Other small residuals
+              include per-run spend deltas, alignment of canary defaults and examples, and an old campaign hold whose
+              current disposition was not inspected.
+              <a href="../HANDOFF-starlark-status-and-recommendations-2026-08-25.md">August status handoff</a> ·
+              <a href="starlark-worker-answers-agent-primer-2026-09-10.md">Worker evidence primer</a>
+            </p>
+          </article>
+          <article class="card" id="star-06" data-status="Decision">
+            <h3><span class="item-id">STAR-06</span> Next evaluation campaign</h3>
+            <div class="card-meta">
+              <span class="badge decision">Decision</span>
+              <span><strong>Last evidence</strong> August trials and September recovery evidence</span>
+            </div>
+            <p>
+              The evaluation harness is built. The live eight-case matrix, a new worker ranking under the revised
+              1,200-character and retry-feedback contract, new model or provider comparisons, and the original
+              authentication-failure window remain separate questions. Define a small spend ceiling and comparable
+              scoring before any new live run. R4 rerun, R9 provider extension, and D-F2/D-F3 are the earlier names.
+              <a href="starlark-r4-planner-eval-2026-08-10.md">Planner trials</a> ·
+              <a href="starlark-r4-worker-eval-2026-08-10.md">Worker trials</a>
+            </p>
+          </article>
+          <article class="card" id="star-07" data-status="Parked">
+            <h3><span class="item-id">STAR-07</span> Small lab extensions and provenance</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> August to October lab records</span>
+            </div>
+            <p>
+              Candidate follow-ups include improving which worker claims can be traced back to which input, a pre-check
+              or splitting strategy for overlong worker summaries, narrow planner auto-repair beyond adjacent strings,
+              reopening a separate provider such as Gemini, and archiving the R11 brief once accepted. A later review of
+              the September changes can be combined with a fresh review of the final reconciliation range.
+              <a href="starlark-worker-answers-agent-primer-2026-09-10.md">Worker contract and synthesis</a> ·
+              <a href="../HANDOFF-starlark-r11-thermo-nuclear-2026-09-06.md">R11 review</a>
+            </p>
+          </article>
+        </section>
+        <section id="runner-tools-context-and-performance" data-inventory>
+          <h2>Runner tools, context, and performance</h2>
+          <article class="card" id="run-01" data-status="Open">
+            <h3><span class="item-id">RUN-01</span> Managed worktrees as real tool targets</h3>
+            <div class="card-meta">
+              <span class="badge open">Open</span>
+              <span
+                ><strong>Last evidence</strong> August architecture review, September probe, November source
+                inspection</span
+              >
+            </div>
+            <p>
+              Worktree creation and consent are implemented. The default managed location sits below a runner-owned
+              directory that ordinary file tools are supposed to protect. The composition issue remains a starting point
+              for a narrowly scoped regression test. Preserve the general deny rule while proving that tools work from
+              an explicitly selected managed root. APR-P1-1, HE-01, R-07.
+              <a href="runner-architecture-progress-review-2026-08-10.md">Architecture review</a> ·
+              <a href="../src/runner/worktree-utils.js">Worktree utility</a>
+            </p>
+          </article>
+          <article class="card" id="run-02" data-status="Verify">
+            <h3><span class="item-id">RUN-02</span> Resume the same worktree</h3>
+            <div class="card-meta">
+              <span class="badge verify">Verify</span>
+              <span><strong>Last evidence</strong> August review and November entry-point inspection</span>
+            </div>
+            <p>
+              A saved conversation should return to the same working files after a stop. Check the existing ordering
+              between new worktree setup and saved-session restoration. Prove correct identity for an existing managed
+              worktree, a missing folder, and a different current branch. APR-P1-2.
+              <a href="runner-architecture-progress-review-2026-08-10.md">Architecture review</a> ·
+              <a href="../bin/local-bridge-runner.js">Runner entry point</a>
+            </p>
+          </article>
+          <article class="card" id="run-03" data-status="Open">
+            <h3><span class="item-id">RUN-03</span> Nested project skills</h3>
+            <div class="card-meta">
+              <span class="badge open">Open</span>
+              <span><strong>Last evidence</strong> November 30 source inspection</span>
+            </div>
+            <p>
+              The skill tool reads directly placed Markdown files. The index still skips directories containing the
+              common <code>name/SKILL.md</code> package format. Define stable name precedence, then add a test that
+              finds and loads a disposable nested skill through the normal tool entry point. P2-10.
+              <a href="../src/runner/skills/skills-index.js">Skill index</a> ·
+              <a href="runner-expansion-roadmap.md">Capability roadmap</a>
+            </p>
+          </article>
+          <article class="card" id="run-04" data-status="Decision">
+            <h3><span class="item-id">RUN-04</span> Project configuration worth keeping in Git</h3>
+            <div class="card-meta">
+              <span class="badge decision">Decision</span>
+              <span><strong>Last evidence</strong> November 30 ignore-rule check</span>
+            </div>
+            <p>
+              The entire <code>.bridge-runner/</code> directory is ignored by Git. Selectively versioning prompts,
+              non-secret rules, skill documents, and declarative hooks would need clear boundaries around private state,
+              backups, runs, and trust. Prompt template recommendations are advisory and template rename behavior is an
+              older check. P2-09, P2-12, P2-13. <a href="../.gitignore">Ignore rules</a> ·
+              <a href="runner-runtime-concordance-assessment-2026-07-17.html">Runtime concordance</a>
+            </p>
+          </article>
+          <article class="card" id="run-05" data-status="Partial">
+            <h3><span class="item-id">RUN-05</span> Diagnostics, help, and remaining tool affordances</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November manifest and September backlog</span>
+            </div>
+            <p>
+              The manifest checks 22 tools and 78 command-line flags. The older P2-16 parser and diagnostic bundle still
+              needs an item-by-item retest, including help completeness, plan flag meaning, and the non-Git status
+              message. Extra read roots, additional hook events, and a reusable review-team recipe were Phase 2
+              proposals. Choose any new authority independently of interface cleanup.
+              <a href="../scripts/check-runner-manifest.js">Manifest checker</a> ·
+              <a href="runner-expansion-roadmap.md">Capability roadmap</a>
+            </p>
+          </article>
+          <article class="card" id="run-06" data-status="Open">
+            <h3><span class="item-id">RUN-06</span> Retry attempts and actual task steps</h3>
+            <div class="card-meta">
+              <span class="badge open">Open</span>
+              <span><strong>Last evidence</strong> November 30 runner source</span>
+            </div>
+            <p>
+              The transport retry path still runs inside the task-step loop. A recovering connection can use steps that
+              the human expected to be available for work. Define separate retry and task limits, then test exactly what
+              a one-step run can complete after a temporary failure. APR-P1-5.
+              <a href="../src/runner/run.js">Runner loop</a> ·
+              <a href="runner-architecture-progress-review-2026-08-10.md">Architecture review</a>
+            </p>
+          </article>
+          <article class="card" id="run-07" data-status="Partial">
+            <h3><span class="item-id">RUN-07</span> LSP, rich file reads, and background jobs</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> merged tool history and September review</span>
+            </div>
+            <p>
+              Language Server Protocol (LSP) code queries, image and document reads, file paging, background commands,
+              polling, and executable hooks have landed in some form. Remaining readiness varies with locally installed
+              language servers, supported files, permission combinations, and host lifecycle. Use one explicit fixture
+              per normal workflow if these tools become a priority.
+              <a href="../src/runner/tool-catalog.js">Tool catalog</a> ·
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/14"
+                >LSP and rich read merge</a
+              >
+              ·
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/12"
+                >Background and hook merge</a
+              >
+            </p>
+          </article>
+          <article class="card" id="run-08" data-status="Abandoned">
+            <h3><span class="item-id">RUN-08</span> Agent profiles, network tools, and consent hooks</h3>
+            <div class="card-meta">
+              <span class="badge abandoned">Abandoned</span>
+              <span><strong>Last evidence</strong> standing direction and July to September proposals</span>
+            </div>
+            <p>
+              Agent and capability profiles were retired in favor of capability groups and exact tools. The speculative
+              runtime consent-hook proposal was dropped. Model-callable web search, web fetch, and Model Context
+              Protocol (MCP) expansion remain deferred choices, as do hosted interfaces and broad provider convergence.
+              Keep the old proposals available as history. <a href="../AGENTS.md">Standing instructions</a> ·
+              <a href="archive/runner-profiles/README.md">Profiles archive</a> ·
+              <a href="runner-expansion-roadmap.md">Deferred roadmap items</a>
+            </p>
+          </article>
+          <article class="card" id="ctx-01" data-status="Partial">
+            <h3><span class="item-id">CTX-01</span> Context history and remaining review lows</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> September closure and November history check</span>
+            </div>
+            <p>
+              Searchable canonical history, recoverable clipping, and the hidden-history headline index landed. Mediums
+              1–3 and lows 7–8 were closed. Residuals include the live array returned by the history accessor, promises
+              made by stub-only headline wording, range labels that look like valid addresses, and shared tail-note and
+              block-iteration helpers. Confirm the problem before extracting helpers. CL-L4–6, CL-CQ1 and CQ3–8.
+              <a href="../HANDOFF-context-layer-thermo-nuclear-2026-09-06.md">Review</a> ·
+              <a href="../HANDOFF-context-layer-mediums-closed-2026-09-10.md">Closure</a>
+            </p>
+          </article>
+          <article class="card" id="ctx-02" data-status="Parked">
+            <h3><span class="item-id">CTX-02</span> Request inspector and 32 megabyte threshold</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> September request-boundary primer</span>
+            </div>
+            <p>
+              A context-status tool, a view mapping retained messages to what was sent, and a request snapshot viewer
+              were proposed. A 32 mebibyte history threshold is a diagnostic high-water flag. Decide whether an enforced
+              retention policy or documentation correction is needed. Keep local request inspection distinct from model
+              access to earlier messages.
+              <a href="runner-context-introspection-agent-primer-2026-09-10.md">Introspection primer</a>
+            </p>
+          </article>
+          <article class="card" id="ctx-03" data-status="Parked">
+            <h3><span class="item-id">CTX-03</span> Compaction experiments and raw evidence retention</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> July rebuild and September comparison backlog</span>
+            </div>
+            <p>
+              <strong>Compaction</strong> shortens what goes into the next model request. The current rebuild created a
+              separate short view of retained messages. Later proposals include comparing provider-managed compaction
+              and token counting, persistent raw tool-result blobs, recovering old already-compacted sessions, and
+              optimizing checkpoint and archive persistence. Any recovery test should expose which bytes were never
+              retained. The old compactor remains a bounded cleanup candidate.
+              <a href="Bridge%20Runner%20Compaction%20&amp;%20Context-Management%20PLAN%20-tentative.md"
+                >Tentative plan</a
+              >
+              · <a href="postmortems/2026-07-11-compaction-tool-pairing-postmortem.md">Tool-pairing postmortem</a> ·
+              <a href="runner-context-introspection-agent-primer-2026-09-10.md">Introspection primer</a>
+            </p>
+          </article>
+          <article class="card" id="ctx-04" data-status="Parked">
+            <h3><span class="item-id">CTX-04</span> Message Threads compatibility</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> November compatibility discussion and source inspection</span>
+            </div>
+            <p>
+              The November comparison considered retaining a conversation on the provider side and sending incremental
+              turns. It identified two design conflicts here. The bridge supplies its own system prelude, and the runner
+              can reproject earlier messages and change the offered tools as a run advances. Establish a latency benefit
+              for a realistic local workload before considering a separate transport experiment. No threaded acceptance
+              run was located. <a href="../src/credentials.js">Bridge request prelude</a> ·
+              <a href="../src/runner/run.js">Runner request construction</a> ·
+              <a href="runner-context-introspection-agent-primer-2026-09-10.md">Context primer</a>
+            </p>
+          </article>
+          <article class="card" id="perf-01" data-status="Partial">
+            <h3><span class="item-id">PERF-01</span> Built speed helpers with limited runtime reach</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November source inventory and September usage comparison</span>
+            </div>
+            <p>
+              The project has a substantial performance pack, including active caching and lower-overhead tool work.
+              Speculative read prefetch, a general subprocess pool, streaming write input, and parts of the
+              workspace-fingerprint ambition still need entry-point evidence. Examine each helper for a real caller and
+              a measured gain before wiring it in or retiring it. The fast shell has its own working launcher.
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/1">Performance merge</a> ·
+              <a href="../src/runner/tool-prefetch.js">Prefetch helper</a> ·
+              <a href="../src/runner/streaming-write.js">Streaming write helper</a>
+            </p>
+          </article>
+          <article class="card" id="perf-02" data-status="Parked">
+            <h3><span class="item-id">PERF-02</span> Reachability and performance experiments</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> August direction review</span>
+            </div>
+            <p>
+              Add a test that follows normal entry points to important capabilities (N-1), then choose one task and
+              measure latency, request count, tokens, and correctness with and without the optimization. Frozen-prefix
+              pipelining, early result filtering, and frozen-context write limits remain research ideas. Compare simple
+              parallel reads before trying more complex execution.
+              <a href="roadmap-direction-review-and-five-next-steps-2026-08-06.md">Direction review</a> ·
+              <a href="programmatic-tooling-research-review-2026-08-31.html">Programmatic tooling study</a>
+            </p>
+          </article>
+        </section>
+        <section id="native-coordinator-and-verification" data-inventory>
+          <h2>Native coordinator and verification</h2>
+          <article class="card" id="orch-01" data-status="Open">
+            <h3><span class="item-id">ORCH-01</span> A verified outcome for the coordinator</h3>
+            <div class="card-meta">
+              <span class="badge open">Open</span>
+              <span><strong>Last evidence</strong> November 30 coordinator source</span>
+            </div>
+            <p>
+              The verify phase runs a read-only worker, stores its summary, and emits phase completion. A human or
+              caller still needs a trustworthy task outcome. Introduce durable success, failure, and unknown meanings
+              with a small set of checkable evidence fields. Demonstrate that a failed or inconclusive worker cannot
+              turn into a successful task. APR-P1-3, HE-09, Idea 1.
+              <a href="../src/runner/coordinator.js">Current coordinator</a> ·
+              <a href="runner-architecture-progress-review-2026-08-10.md">Architecture review</a>
+            </p>
+          </article>
+          <article class="card" id="orch-02" data-status="Open">
+            <h3><span class="item-id">ORCH-02</span> Keep failed worker claims out of implementation</h3>
+            <div class="card-meta">
+              <span class="badge open">Open</span>
+              <span><strong>Last evidence</strong> historical probe and November source inspection</span>
+            </div>
+            <p>
+              The research stage can emit worker prose and a synthesizer turns it into guidance. The old failed-worker
+              probe warrants a current test for typed admission, so only eligible claims enter the next stage with
+              inspectable provenance. Include an unsuccessful result that contains plausible-looking text. The related
+              generated-artifact checker remains Idea 4. APR-P1-4.
+              <a href="runner-architecture-progress-review-2026-08-10.md">Architecture review</a> ·
+              <a href="programmatic-tooling-research-review-2026-08-31.html">Research review</a>
+            </p>
+          </article>
+          <article class="card" id="orch-03" data-status="Partial">
+            <h3><span class="item-id">ORCH-03</span> Budget ownership across several workers</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November budget-broker source</span>
+            </div>
+            <p>
+              The native broker reserves token allowances and reconciles worker usage within a process. Remaining work
+              concerns cache-aware dollar and token budgeting, durable limits across invocations, and tests for terminal
+              cost receipts. Recorded usage fields alone do not establish that all price components shape admission. The
+              Starlark campaign ledger is a separate implementation. A3-F4, N-3, APR-P2-3.
+              <a href="../src/runner/budget-broker.js">Budget broker</a> ·
+              <a href="../HANDOFF-n1-a3-followthrough-2026-07-31.md">Budget follow-through</a>
+            </p>
+          </article>
+          <article class="card" id="orch-04" data-status="Partial">
+            <h3><span class="item-id">ORCH-04</span> Durable coordinator state and dependency outputs</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November coordinator source</span>
+            </div>
+            <p>
+              Dependency batching is wired. Remaining work includes a resumable record of each node and budget
+              transition, stable structured outputs passed to later jobs, and a worker registry with validated inputs
+              and results. An old design also proposed cancellation messages spanning the coordinator and children.
+              APR-P2-1/2 and the worker gateway research overlap here.
+              <a href="../src/runner/coordinator.js">Coordinator</a> ·
+              <a href="runner-architecture-progress-review-2026-08-10.md">Architecture review</a>
+            </p>
+          </article>
+          <article class="card" id="orch-05" data-status="Decision">
+            <h3><span class="item-id">ORCH-05</span> Decide what the native coordinator should become</h3>
+            <div class="card-meta">
+              <span class="badge decision">Decision</span>
+              <span><strong>Last evidence</strong> August architecture and direction reviews</span>
+            </div>
+            <p>
+              Options include a deliberately limited experiment, a reliable research-and-verify feature in the runner,
+              or an emphasis on the separate Starlark lab. A blind scoring exercise comparing sequential and parallel
+              workers would answer whether more fan-out improves outcomes. A real representative workflow and a failure
+              case are stronger evidence than a wider worker fleet. HE-09, N-2.
+              <a href="roadmap-direction-review-and-five-next-steps-2026-08-06.md">Direction review</a> ·
+              <a href="worker-bakeoff-2026-07-31.md">Worker comparison</a>
+            </p>
+          </article>
+          <article class="card" id="orch-06" data-status="Parked">
+            <h3><span class="item-id">ORCH-06</span> Kernel and central loop structure</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> November source inspection</span>
+            </div>
+            <p>
+              The <strong>kernel</strong> is the callable layer intended to let different entry points use the runner.
+              It still adapts options into the long central loop. The proposals cover clarifying ownership, extracting
+              one bounded responsibility from <code>run.js</code>, reducing duplicate startup/context assembly, and
+              tightening contracts at worker and tool boundaries. Validate behavior before changing structure. HE-03,
+              HE-04, HE-08, HE-10, P2-03. <a href="../src/runner/kernel/agent-kernel.js">Kernel adapter</a> ·
+              <a href="harness-engineering-runner-runtime-review-2026-07-28.html">Harness engineering review</a>
+            </p>
+          </article>
+          <article class="card" id="qa-01" data-status="Local only">
+            <h3><span class="item-id">QA-01</span> Offline finish-verification experiment</h3>
+            <div class="card-meta">
+              <span class="badge local-only">Local only</span>
+              <span><strong>Last evidence</strong> November experiment handoff and November 30 worktree check</span>
+            </div>
+            <p>
+              The separate <code>codex/verify-finish-offline-2026-11-11</code> worktree has a working, uncommitted
+              prototype for Idea 3, <code>--verify-finish</code>. A scripted, tool-free checker accepts a candidate or
+              asks for one correction within a shared budget. The revised answer receives no second verdict in that
+              slice. The dated handoff records 31 feature tests, 1,416 broad tests at lower concurrency, nine golden
+              cases, nine caught mutations, and an initial readiness timeout. Independent review, current-base
+              reconciliation, Linux checks, and live quality evidence remain. Preserve the worktree before comparing
+              this with <strong>ORCH-01</strong>.
+              <a href="programmatic-tooling-research-review-2026-08-31.html">Idea 3 research</a>
+            </p>
+          </article>
+          <article class="card" id="qa-02" data-status="Partial">
+            <h3><span class="item-id">QA-02</span> Golden evaluator scoring versus corpus depth</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November 30 replay and November scoring fix</span>
+            </div>
+            <p>
+              A <strong>golden case</strong> replays a saved, scripted scenario and checks the resulting state. The
+              November fix closed the update-mode scoring gap, empty checklist, file-path confinement gap, and inert
+              offered-tool fixture. Main currently passes nine cases and all 27 checklist predicates. Proposed coverage
+              toward roughly 15 cases remains a separate choice. Prioritize ordinary entry points, real rejection cases,
+              and what happens during failure and recovery. HE-06, GE-M1, GE-L2–4.
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/commit/0cb647f">Scoring fix</a> ·
+              <a href="../HANDOFF-golden-eval-he06-thermo-nuclear-2026-09-06.md">Evaluator review</a>
+            </p>
+          </article>
+          <article class="card" id="qa-03" data-status="Partial">
+            <h3><span class="item-id">QA-03</span> Check enforcement and wrapper improvements</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November workflow and correction commits</span>
+            </div>
+            <p>
+              Ubuntu now runs lint, docs parity, formatting, the full repository suite, and Starlark verification in
+              continuous integration. The November exact-commit follow-up confirmed the portable Bash quoting correction
+              and mirror guard fixes. Remaining work includes deciding whether checks should be required for future
+              merges, a friendly one-command wrapper, coverage for untested modules, reachability tests, and explicit
+              tests with unusual configurations. Preserve the distinction between passing checks and verified behavior.
+              HE-02, HE-07 and October board C4/C6/O8. <a href="../.github/workflows/ci.yml">CI workflow</a> ·
+              <a href="../HANDOFF-correct-mistake-classes-thermo-nuclear-2026-11-11.md"
+                >Independent correction review</a
+              >
+            </p>
+          </article>
+          <article class="card" id="qa-04" data-status="Parked">
+            <h3><span class="item-id">QA-04</span> Model-free demo and failure corpus</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> July prototype handoff and November local folder inventory</span>
+            </div>
+            <p>
+              The L1 mock bridge and tiny fixture folder still exist in the neighboring prototypes directory. A
+              reproducible beginner demo and an intentional-failure tour would connect the fake-response loop,
+              permission checks, transcripts, and evidence. A separate idea would dry-run ledger repair over a
+              representative preserved corpus with aggregate-only reporting. N-4 and October board O10.
+              <a href="../HANDOFF-orchestration-prototypes-2026-07-31.md">Prototype handoff</a> ·
+              <a href="ledger-forensics-sweep-2026-07-31.md">Forensics</a>
+            </p>
+          </article>
+        </section>
+        <section id="bridge-models-and-installed-hosts" data-inventory>
+          <h2>Bridge, models, and installed hosts</h2>
+          <article class="card" id="br-01" data-status="Open">
+            <h3><span class="item-id">BR-01</span> Fingerprint drift after the November refresh</h3>
+            <div class="card-meta">
+              <span class="badge open">Open</span>
+              <span><strong>Last evidence</strong> November 26 local report and November 30 repository check</span>
+            </div>
+            <p>
+              A <strong>fingerprint</strong> is the compatibility metadata that accompanies a request. Main’s saved
+              fallback is Claude Code 2.1.322. Report-only checks dated November 18 and 26 recorded newer local or
+              registry releases and drift, including a change in the presence of a request block. The November 26 report
+              recorded local 2.1.326 and registry 2.1.332 as observations that night. Current availability and the
+              effect on actual requests need a fresh check. Review the change before updating the fallback or installed
+              hosts. <a href="../src/claude-code-fingerprint-fallback.json">Committed fallback</a> ·
+              <a href="automation-ledger/fingerprint-checks/README.md">Ledger procedure</a> ·
+              <a href="bridge-maintenance-2026-11-11.md">Prior successful maintenance</a>
+            </p>
+          </article>
+          <article class="card" id="br-02" data-status="Partial">
+            <h3><span class="item-id">BR-02</span> Model support, pricing, and catalog upkeep</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November 11 acceptance and November 30 checked-in catalog</span>
+            </div>
+            <p>
+              The November refresh added four entries and exercised Fable 5.2, Sonnet 5.5, and Haiku 5.5. The dated
+              Mythos 5.2 request returned unavailable for the tested account. Remaining questions include per-account
+              visibility, pricing-tier accuracy, dual T3 launcher parity in future updates, and whether optional
+              thinking and larger batch-only output features are useful here. Check a live model only after choosing a
+              bounded task. <a href="../src/runner/model-catalog.js">Model catalog</a> ·
+              <a href="bridge-maintenance-2026-11-11.md">November acceptance</a>
+            </p>
+          </article>
+          <article class="card" id="br-03" data-status="Verify">
+            <h3><span class="item-id">BR-03</span> Four verified hosts and repeatable installation</h3>
+            <div class="card-meta">
+              <span class="badge verify">Verify</span>
+              <span><strong>Last evidence</strong> November 11 four-host acceptance</span>
+            </div>
+            <p>
+              Ordinary Visual Studio Code and the three managed modes completed a live November acceptance check. This
+              closes the original-editor success gap from October. The bridge packages and their installed copies can
+              drift. A receiving-Mac install, waking from sleep, restart, overnight stability, and credential renewal
+              remain separate validation questions. The October migration handoff called out the 2024 Mac separately.
+              <a href="bridge-hosting-guide.md">Hosting guide</a> ·
+              <a href="bridge-hosting-verification-2026-09-26.md">September verification</a> ·
+              <a href="vscode-bridge-t3-verification-2026-11-11.md">November four-host verification</a>
+            </p>
+          </article>
+          <article class="card" id="br-04" data-status="Decision">
+            <h3><span class="item-id">BR-04</span> Subscription-meter follow-through</h3>
+            <div class="card-meta">
+              <span class="badge decision">Decision</span>
+              <span><strong>Last evidence</strong> November 4 experiment</span>
+            </div>
+            <p>
+              The bridge now forwards account meter headers. The experiment reported $32.98 used of its $40 cap. The
+              recorded residuals are a complete cache-user Opus interval, an output-heavy request shape,
+              interactive/editor comparisons, displaying a sanitized meter in the runner’s human log, and the requested
+              invariant review of the proxy change. The experiment measured specific conditions and left the general
+              cause of entry-point differences open.
+              <a href="../HANDOFF-entrypoint-metering-2026-11-04.md">Metering handoff</a> ·
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/commit/2fc7d92"
+                >Forwarding change</a
+              >
+            </p>
+          </article>
+          <article class="card" id="br-05" data-status="Partial">
+            <h3><span class="item-id">BR-05</span> Fingerprint maintenance cadence and older compatibility paths</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November 30 source and report inventory</span>
+            </div>
+            <p>
+              The repository has report-only automation and a separate preparation workflow. Decide whether to keep the
+              recurring checks, publish the two later redacted ledger reports, and retire stale October branch work.
+              P1-06’s legacy credential fingerprint constant still participates in fallback construction and needs a
+              bounded compatibility review before simplification. Installed snapshots and account logins remain
+              machine-local. <a href="automation-ledger/fingerprint-checks/README.md">Ledger instructions</a> ·
+              <a href="../src/credentials.js">Credential fallback source</a> ·
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/30">Obsolete refresh</a>
+            </p>
+          </article>
+          <article class="card" id="br-06" data-status="Verify">
+            <h3><span class="item-id">BR-06</span> Runtime selection and intermittent host failures</h3>
+            <div class="card-meta">
+              <span class="badge verify">Verify</span>
+              <span><strong>Last evidence</strong> November 11 machine-specific report</span>
+            </div>
+            <p>
+              The November runtime maintenance checked explicit interpreter paths for managed launchers. Ordinary
+              browser-server invocation, vendor-bundled runtimes, and future process reloads were left as
+              machine-specific follow-ups. The earlier spurious proxy, debugger startup issue, and authentication
+              failures are dated observations. November repaired duplicate Keychain entry selection, while the root
+              causes of old intermittent outages are still useful only if they recur.
+              <a href="nodejs-security-updates-2026-11-11.md">Runtime maintenance</a> ·
+              <a href="bridge-maintenance-2026-11-11.md">Keychain repair and acceptance</a>
+            </p>
+          </article>
+        </section>
+        <section id="t3-code-and-editor-integration" data-inventory>
+          <h2>T3 Code and editor integration</h2>
+          <article class="card" id="acp-01" data-status="Verify">
+            <h3><span class="item-id">ACP-01</span> Full T3 interaction checklist</h3>
+            <div class="card-meta">
+              <span class="badge verify">Verify</span>
+              <span><strong>Last evidence</strong> October scripted test and November connection cards</span>
+            </div>
+            <p>
+              Basic ACP and all four host selections have real acceptance evidence. Image prompt support, tool
+              approvals, cooperative Stop, and structured questions have code and tests. The old checklist still has
+              useful end-to-end work for the real interface, including permission and question cards, two simultaneous
+              chats, Stop, recovery, and a fresh browser login. A completed connection card covers a smaller scope.
+              <a href="../HANDOFF-acp-nightly-graduation-2026-09-26.md">September Nightly checklist</a> ·
+              <a href="../HANDOFF-t3-acp-hosts-2026-10-16.md">October acceptance scope</a> ·
+              <a href="vscode-bridge-t3-verification-2026-11-11.md">November verification</a>
+            </p>
+          </article>
+          <article class="card" id="acp-02" data-status="Parked">
+            <h3><span class="item-id">ACP-02</span> Richer question and session experience</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> August review and September Nightly handoff</span>
+            </div>
+            <p>
+              The current question bridge supports a bounded choice flow. Older ideas add several questions, a custom
+              answer, an easier terminal prompt, and replay of prior messages when loading a session. The terminal
+              prompt’s manual presentation check remains separate. Decide which missing behavior actually causes
+              friction with the current client.
+              <a href="../HANDOFF-acp-ask-user-question-thermo-nuclear-2026-08-31.md">Question-card review</a> ·
+              <a href="t3-bridge-host-integration.md">T3 integration guide</a>
+            </p>
+          </article>
+          <article class="card" id="acp-03" data-status="Abandoned">
+            <h3><span class="item-id">ACP-03</span> First-class driver, fleet, and old fork</h3>
+            <div class="card-meta">
+              <span class="badge abandoned">Abandoned</span>
+              <span><strong>Last evidence</strong> September migration and October host handoff</span>
+            </div>
+            <p>
+              The custom T3 development-host track was frozen in favor of the packaged Nightly and an ACP launcher. Old
+              proposals for a first-class driver, six scoped instances, auto effort in the fork UI, a direct Starlark
+              action, and session replay are independently revivable ideas. Old worktree registrations and sandbox
+              settings need owner confirmation before removal.
+              <a href="../HANDOFF-acp-nightly-graduation-2026-09-26.md">Nightly migration</a> ·
+              <a href="../HANDOFF-t3-acp-hosts-2026-10-16.md">Later host configuration</a>
+            </p>
+          </article>
+          <article class="card" id="acp-04" data-status="Partial">
+            <h3><span class="item-id">ACP-04</span> Review scope, log display, and second Mac</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> October review closure and November host records</span>
+            </div>
+            <p>
+              The October review’s five host and image findings were addressed. Residuals include the older
+              hosting-range review, display handling for diagnostic request material, the real UI checklist, and
+              repeatable other-Mac installation. Launcher comments and approval-mode documentation should match actual
+              owner-approved defaults.
+              <a href="../HANDOFF-acp-hosts-images-structure-closed-2026-10-17.md">October corrections</a> ·
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/29"
+                >Shell-default correction</a
+              >
+            </p>
+          </article>
+        </section>
+        <section id="parked-research-and-mini-projects" data-inventory>
+          <h2>Parked research and mini-projects</h2>
+          <article class="card" id="lab-01" data-status="Parked">
+            <h3><span class="item-id">LAB-01</span> Programmatic tool calling and CodeAct</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> July experiment, August design, November comparison</span>
+            </div>
+            <p>
+              July compared normal tool round trips with a one-off generated script. Idea 9, a gated
+              <code>run_block</code> tool, remains a design. The November Claude Code Mode comparison revisited the same
+              concept. Programmatic tool calling would let code make successive tool calls and filter intermediate
+              results. Existing parallel reads run a batch whose requests are already known. Starlark emits plans for
+              its host to validate. A model-free comparison of these approaches remains available. Any generated-code
+              execution experiment needs a defined isolation and tool-authority boundary first.
+              <a href="codeact-bridge-experiment-2026-07-31.md">July experiment</a> ·
+              <a href="programmatic-tooling-research-review-2026-08-31.html">August design</a>
+            </p>
+          </article>
+          <article class="card" id="lab-02" data-status="Parked">
+            <h3><span class="item-id">LAB-02</span> Durable workflow comparison</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> July crash and resume study</span>
+            </div>
+            <p>
+              The LangGraph interruption arm and local ledger tests produced evidence. The DBOS comparison arm and its
+              matched fixtures remain open. Extend the same failure points across frameworks and count repeated effects,
+              resumed work, and ambiguous outcomes. Other parked threads include mid-script checkpoints and
+              zero-round-trip code execution. <a href="durability-crash-bakeoff-2026-07-31.md">Crash comparison</a> ·
+              <a href="ai-orchestration-study-review-and-next-steps-2026-07-30.html">Consolidated research agenda</a>
+            </p>
+          </article>
+          <article class="card" id="lab-03" data-status="Parked">
+            <h3><span class="item-id">LAB-03</span> Provider-neutral workers and orchestration study</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> July study and September source inventory</span>
+            </div>
+            <p>
+              The research map identified a worker manifest, repeat-safe execution and audit store, output validation
+              and repair, and durable job wrapping. Other proposed projects include an application programming interface
+              for workers across providers, an agent-as-tool comparison across three software development kits, adding
+              the Claude Agent SDK to the study, a rename-workflow existence proof, Model Context Protocol contracts,
+              and smaller framework and paper checks. Study consolidation landed. The implementation agenda remains
+              optional. <a href="ai-orchestration-preliminary-study-2026-07-29.md">Study</a> ·
+              <a href="worker-bakeoff-2026-07-31.md">Worker comparison</a>
+            </p>
+          </article>
+          <article class="card" id="lab-04" data-status="Decision">
+            <h3><span class="item-id">LAB-04</span> Jev in shadow mode</h3>
+            <div class="card-meta">
+              <span class="badge decision">Decision</span>
+              <span><strong>Last evidence</strong> September design discussion and checked-in analysis</span>
+            </div>
+            <p>
+              Jev was proposed as a fast classifier. The most concrete first question was whether it can label Starlark
+              worker rejections reliably using a small, redacted dataset. <strong>Shadow mode</strong> records the
+              proposed label while ordinary code keeps deciding what happens. A later evidence checker and adaptive
+              research workflow depend on measured error, uncertainty, and practical cost. No completed implementation
+              or ranked evaluation was located. <a href="codex-analysis-jev.md">Jev analysis</a> ·
+              <a href="../starlark-host/src/evaluation-harness.js">Starlark evaluation harness</a>
+            </p>
+          </article>
+          <article class="card" id="lab-05" data-status="Parked">
+            <h3><span class="item-id">LAB-05</span> Usage-led routing and evaluation telemetry</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> August research review</span>
+            </div>
+            <p>
+              Ideas 10–12 propose routing by past evidence, pipelining with a fixed context prefix, and tracking a few
+              counters plus an evidence field. Idea 4 proposes a tester gate for generated outputs. Ideas 5–7 for
+              history, clipping, and headlines are already in the runner, and Idea 8 added guidance to tool
+              descriptions. Start a new measurement only with a defined question and checkable scoring.
+              <a href="programmatic-tooling-research-review-2026-08-31.html">Twelve-idea review</a>
+            </p>
+          </article>
+          <article class="card" id="lab-06" data-status="Verify">
+            <h3><span class="item-id">LAB-06</span> Prototype evidence and old working copies</h3>
+            <div class="card-meta">
+              <span class="badge verify">Verify</span>
+              <span><strong>Last evidence</strong> July handoff and November 30 folder inventory</span>
+            </div>
+            <p>
+              The July L1 fake bridge, H1 script experiment, H2 sandbox probe, and W1 worker bake-off have write-ups.
+              The neighboring scratch folder visibly retains L1. The other original scratch implementations were not
+              present at that folder’s top level during inspection. Use the dated reports before considering restoration
+              or reproduction. <a href="../HANDOFF-orchestration-prototypes-2026-07-31.md">Prototype handoff</a> ·
+              <a href="session-report-round3-followthrough-2026-07-31.html">July follow-through</a>
+            </p>
+          </article>
+          <article class="card" id="lab-07" data-status="Parked">
+            <h3><span class="item-id">LAB-07</span> Observability and Datadog</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> August setup guide and September maturity inventory</span>
+            </div>
+            <p>
+              <strong>Observability</strong> means using logs, counters, and traces to understand what happened during a
+              run. Local structured records and trace controls exist. The project still has proposals for a shared
+              schema, OpenTelemetry naming, an opt-in metrics adapter, six dashboard views, and optional synthetic
+              checks. Account entitlements, installed agents, and dashboards were not examined. Make one intended
+              measurement the starting point. HE-05 and the Datadog adapter proposal.
+              <a href="datadog-observability-setup-guide-2026-08-10.html">Setup guide</a> ·
+              <a href="harness-engineering-runner-runtime-review-2026-07-28.html">Harness engineering review</a>
+            </p>
+          </article>
+          <article class="card" id="lab-08" data-status="Parked">
+            <h3><span class="item-id">LAB-08</span> Cross-repository research and canonical promotion</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> standing repository boundaries and historical roadmap</span>
+            </div>
+            <p>
+              The separate Codex-native fork, its Option C phases, combined-provider Phase 3 ideas, a cross-repository
+              porting log, and canonical bridge promotion represent adjacent work. Their local readiness requires their
+              own inventory. Source study of other agent runtimes can inform a narrowly chosen playground question.
+              Preserve the two labs’ independent goals.
+              <a href="codex-bridge-runner-roadmap.html">Codex fork roadmap</a> ·
+              <a href="../AGENTS.md">Playground boundaries</a>
+            </p>
+          </article>
+        </section>
+        <section id="docs-learning-projects-and-process" data-inventory>
+          <h2>Docs, learning projects, and process</h2>
+          <article class="card" id="doc-01" data-status="Decision">
+            <h3><span class="item-id">DOC-01</span> Living roadmap and front door</h3>
+            <div class="card-meta">
+              <span class="badge decision">Decision</span>
+              <span><strong>Last evidence</strong> November runtime manifest compared with older guides</span>
+            </div>
+            <p>
+              The living roadmap still contains historical counts and retired profile references. The full
+              <code>README-v2.md</code> draft exists alongside the active README. Decide which entry document to adopt,
+              then reconcile exact tool and flag behavior, T3 host setup, and the dated concordance without rewriting
+              historical audits. Remaining WP3–WP6 documentation work and HE-05’s architecture refresh belong here.
+              <a href="runner-expansion-roadmap.md">Roadmap</a> · <a href="../README-v2.md">README v2 draft</a> ·
+              <a href="ARCHITECTURE.md">Architecture document</a>
+            </p>
+          </article>
+          <article class="card" id="doc-02" data-status="Partial">
+            <h3><span class="item-id">DOC-02</span> Command builder editions and shared behavior</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November builder tests and maintenance</span>
+            </div>
+            <p>
+              V1 and V2 generate commands and have manifest, drift, and behavior checks. Design choices remain about
+              everyday use of V2, reducing repeated data shared with runtime, and richer beginner help. Add a
+              browser-driven check for a single important workflow if current tests cannot catch it. Decide separately
+              whether a new test dependency is worth maintaining. CB-08–10, P2-14.
+              <a href="command-builder.html">Current builder</a> ·
+              <a href="command-builder-v2.html">Second edition</a> ·
+              <a href="../test/runner/command-builder-v2.test.js">Builder tests</a>
+            </p>
+          </article>
+          <article class="card" id="doc-03" data-status="Partial">
+            <h3><span class="item-id">DOC-03</span> Agent instructions, stale lanes, and handoff tracking</h3>
+            <div class="card-meta">
+              <span class="badge partial">Partial</span>
+              <span><strong>Last evidence</strong> November instruction-checking gate</span>
+            </div>
+            <p>
+              The automated check for mirrored agent docs and live skills landed. Older proposals to shorten
+              instructions, revise or remove stale Cursor lab assets, finish mapping Safari findings into the
+              concordance, and fix dated HTML banners still need scoped decisions. The abandoned proposed
+              handoff-process rewrite is distinct from the existing four-seat charter. Preserve old evidence and update
+              cross-links after a review lands.
+              <a href="proposals/agent-docs-recalibration-2026-08-22.md">Instructions proposals</a> ·
+              <a href="agent-team-charter-2026-08-25.md">Team charter</a> ·
+              <a href="../scripts/check-agent-docs.js">Automated check</a>
+            </p>
+          </article>
+          <article class="card" id="doc-04" data-status="Parked">
+            <h3><span class="item-id">DOC-04</span> Hands-on learning pages</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> October what-next board</span>
+            </div>
+            <p>
+              Suggested mini-projects include an interactive walk-through of the agent loop, a visual map of worktrees
+              and branches, a beginner command-builder prototype, a current owner decision board, and a repeatable
+              fake-bridge demo. Existing primers and the command builder cover parts of these ideas. Pick one actual
+              confusion or first-run task as the acceptance criterion.
+              <a href="bridge-runner-primer-2026-08-22.html">Runner primer</a> ·
+              <a href="claude-deliverables-for-alan-nsfw-fable-5-1/what-next-board-2026-10-02/index.html"
+                >October idea board</a
+              >
+            </p>
+          </article>
+          <article class="card" id="doc-05" data-status="Parked">
+            <h3><span class="item-id">DOC-05</span> Architecture assets and repo archaeology</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> November file inventory and September docs review</span>
+            </div>
+            <p>
+              The project-summary package has Markdown, HTML, a word-processing file, and diagrams. Regeneration and
+              consistent current claims need a defined owner and scope. Older scratch files, a coverage snapshot,
+              captured runner evidence, and a vendored subagent catalog need deliberate retention decisions if cleanup
+              becomes a goal. The multi-agent five-paste-block direction was abandoned. Keep its dated evidence without
+              repeating its experiment by default. <a href="project-summary/project-summary.md">Project summary</a> ·
+              <a href="docs-audit-2026-08-22.html">Documentation audit</a> ·
+              <a href="archive/unsorted-2026-08-22/five-paste-block-runtime-audit-2026-08-10.md">Archived audit</a>
+            </p>
+          </article>
+        </section>
+        <section id="side-projects-and-convenience-workflows" data-inventory>
+          <h2>Side projects and convenience workflows</h2>
+          <article class="card" id="side-01" data-status="Parked">
+            <h3><span class="item-id">SIDE-01</span> Apple Shortcuts recipes</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> July recipe merge and September inventory</span>
+            </div>
+            <p>
+              The fifteen recipes span Explain This Code, Review My Clipboard, dictating a repo question, a Fix-It
+              Ticket, a Morning Repo Digest, screenshot review, Siri feature planning, clipboard refactoring, Finder
+              folder review, PDF questions, launching a worktree experiment, a nightly test sentinel, a disposable chaos
+              bench, archive and rollback preview, and parallel review. Published recipes establish design. Installation
+              and ordinary-use evidence for each recipe are separate. Choose one and reconcile its flags with the
+              current runner. <a href="archive/unsorted-2026-08-22/apple-shortcuts-recipes.html">Recipes</a> ·
+              <a href="apple-shortcuts-recommendations.html">Recommended starters</a>
+            </p>
+          </article>
+          <article class="card" id="side-02" data-status="Parked">
+            <h3><span class="item-id">SIDE-02</span> Remote manual run and container experiments</h3>
+            <div class="card-meta">
+              <span class="badge parked">Parked</span>
+              <span><strong>Last evidence</strong> November tracked workflow and container files</span>
+            </div>
+            <p>
+              The read-only GitHub Actions proof of concept requires a prepared self-hosted Mac. Container scaffolding
+              is also present. Each would need present host prerequisites, a repeatable smoke task, and an explicit
+              decision whether to keep it. The automatic regression workflow now serves a different everyday purpose.
+              <a href="bridge-runner-actions-poc.md">Manual workflow guide</a> ·
+              <a href="../Dockerfile">Container definition</a> ·
+              <a href="../.github/workflows/ci.yml">Automatic test workflow</a>
+            </p>
+          </article>
+          <article class="card" id="side-03" data-status="Verify">
+            <h3><span class="item-id">SIDE-03</span> Harbor and Terminal-Bench</h3>
+            <div class="card-meta">
+              <span class="badge verify">Verify</span>
+              <span><strong>Last evidence</strong> harness files and September job inventory</span>
+            </div>
+            <p>
+              The installed-agent harness and one smoke task are present. Re-establish which outputs belong to the old
+              benchmark run, then run a small supported task under a pinned setup if the benchmarking direction is still
+              interesting. Avoid treating an environment file or job directory as a passing result.
+              <a href="../evals/harbor/cc_bridge_runner_agent.py">Harbor adapter</a> ·
+              <a href="../evals/harbor/tasks/cc-bridge-runner-smoke/instruction.md">Smoke task</a>
+            </p>
+          </article>
+          <article class="card" id="side-04" data-status="Decision">
+            <h3><span class="item-id">SIDE-04</span> GitHub Pages and custom-domain experiment</h3>
+            <div class="card-meta">
+              <span class="badge decision">Decision</span>
+              <span><strong>Last evidence</strong> November tracked workflows and September records</span>
+            </div>
+            <p>
+              Two web publication workflows remain in the repository, with historical custom-domain work. Decide whether
+              publishing selected docs is useful and define exactly what belongs on that site before reviving it. The
+              standalone reports work as local files. <a href="../.github/workflows/static.yml">Static workflow</a> ·
+              <a href="../.github/workflows/jekyll.yml">Jekyll workflow</a>
+            </p>
+          </article>
+        </section>
+        <section id="october-board-crosswalk">
+          <h2>October board crosswalk</h2>
+          <p>
+            The October 2 “What Next” board had 30 suggested assignments. The current inventory absorbs them as follows.
+            Suggestions for a recurring process remain available if there is a real need for that process.
+            <a href="claude-deliverables-for-alan-nsfw-fable-5-1/what-next-board-2026-10-02/prompts.md"
+              >Original prompts</a
+            >
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Original card</th>
+                  <th scope="col">November disposition</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>C1 · Golden scoring</td>
+                  <td>Scoring defects corrected. Corpus depth remains <strong>QA-02</strong></td>
+                </tr>
+                <tr>
+                  <td>C2 · Context lows and tail notes</td>
+                  <td>Residuals are <strong>CTX-01</strong> and <strong>CTX-02</strong></td>
+                </tr>
+                <tr>
+                  <td>C3 · Ledger and resume</td>
+                  <td>Current retest and classification work <strong>REC-01</strong></td>
+                </tr>
+                <tr>
+                  <td>C4 · Repo hygiene scripts</td>
+                  <td>Mirror checker landed. Friendly wrapper remains <strong>QA-03</strong></td>
+                </tr>
+                <tr>
+                  <td>C5 · CLI parsing and help</td>
+                  <td>Item-by-item retest <strong>RUN-05</strong></td>
+                </tr>
+                <tr>
+                  <td>C6 · Test-coverage sweep</td>
+                  <td>
+                    Optional coverage sweep <strong>QA-03</strong> and older candidate branches <strong>GIT-06</strong>
+                  </td>
+                </tr>
+                <tr>
+                  <td>C7 · Secret scrubbing</td>
+                  <td>Remaining format and sink coverage <strong>SEC-03</strong></td>
+                </tr>
+                <tr>
+                  <td>C8 · Rescue the code in #26</td>
+                  <td>Main fix landed through #33. Branch disposition <strong>GIT-02</strong></td>
+                </tr>
+                <tr>
+                  <td>C9 · Stage Starlark for review</td>
+                  <td>Review occurred. Recovery and landing remain <strong>STAR-02–04</strong></td>
+                </tr>
+                <tr>
+                  <td>C10 · Coordinator verdict and claim filtering</td>
+                  <td><strong>ORCH-01</strong> and <strong>ORCH-02</strong></td>
+                </tr>
+                <tr>
+                  <td>F1 · Finish-verification experiment</td>
+                  <td>Implemented locally and uncommitted <strong>QA-01</strong></td>
+                </tr>
+                <tr>
+                  <td>F2 · More HE-06 cases</td>
+                  <td>Still nine cases. Suggested depth <strong>QA-02</strong></td>
+                </tr>
+                <tr>
+                  <td>F3 · Cache-aware budget broker</td>
+                  <td><strong>ORCH-03</strong></td>
+                </tr>
+                <tr>
+                  <td>F4 · Kernel and coordinator direction</td>
+                  <td><strong>ORCH-05</strong> and <strong>ORCH-06</strong></td>
+                </tr>
+                <tr>
+                  <td>F5 · Idea 12 counters</td>
+                  <td>Candidate <strong>LAB-05</strong> with context groundwork <strong>CTX-01</strong></td>
+                </tr>
+                <tr>
+                  <td>F6 · Managed-worktree probe</td>
+                  <td><strong>RUN-01</strong> and <strong>RUN-02</strong></td>
+                </tr>
+                <tr>
+                  <td>F7 · Shell canonicalization</td>
+                  <td>
+                    Recent landed hardening plus <strong>SEC-02</strong>, <strong>SEC-04</strong>, and
+                    <strong>SEC-05</strong>
+                  </td>
+                </tr>
+                <tr>
+                  <td>F8 · Audit rule</td>
+                  <td>Depends on <strong>ORCH-01</strong></td>
+                </tr>
+                <tr>
+                  <td>F9 · Central-loop extraction brief</td>
+                  <td>Parked <strong>ORCH-06</strong></td>
+                </tr>
+                <tr>
+                  <td>F10 · Keep the board current</td>
+                  <td>This is a dated reconciliation. Long-term owner decision <strong>DOC-03</strong></td>
+                </tr>
+                <tr>
+                  <td>O1 · Review #30 and Starlark</td>
+                  <td>#30 superseded <strong>GIT-03</strong>. Starlark reviewed <strong>GIT-01</strong></td>
+                </tr>
+                <tr>
+                  <td>O2 · Agent-doc drift</td>
+                  <td>Automated checks landed. Content triage <strong>DOC-03</strong></td>
+                </tr>
+                <tr>
+                  <td>O3 · Interactive learning lab</td>
+                  <td>Parked <strong>DOC-04</strong></td>
+                </tr>
+                <tr>
+                  <td>O4 · Folder and branch map</td>
+                  <td>Current inventory <strong>GIT-05</strong>, visual learning idea <strong>DOC-04</strong></td>
+                </tr>
+                <tr>
+                  <td>O5 · Review each landed pull request</td>
+                  <td>
+                    Specific review scope under <strong>SEC-02</strong>, <strong>STAR-04</strong>,
+                    <strong>BR-04</strong>, and <strong>ACP-04</strong>
+                  </td>
+                </tr>
+                <tr>
+                  <td>O6 · Architecture refresh</td>
+                  <td><strong>DOC-01</strong> and <strong>LAB-07</strong></td>
+                </tr>
+                <tr>
+                  <td>O7 · Owner’s decision board</td>
+                  <td>Use the choices at the top and the items marked Decision</td>
+                </tr>
+                <tr>
+                  <td>O8 · Automated GitHub checks</td>
+                  <td>Workflow landed. Wrapper and enforcement questions <strong>QA-03</strong></td>
+                </tr>
+                <tr>
+                  <td>O9 · Beginner command builder</td>
+                  <td><strong>DOC-02</strong> and <strong>DOC-04</strong></td>
+                </tr>
+                <tr>
+                  <td>O10 · Fake bridge demo</td>
+                  <td>Existing fixture and proposed demonstration <strong>QA-04</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section id="evidence-and-limits">
+          <h2>Evidence and limits</h2>
+          <p>
+            The baseline was GitHub’s default branch at <code>f8b86618d7442dc2f165f97e3ee526e2708f7cd2</code>, with
+            1,051 tracked paths and 407 reachable commits before this report. The repository is
+            <code>alankatanoisi/claude-local-bridge-playground</code>. I checked live remote branch tips, GitHub
+            pull-request and issue state, ten registered local worktrees, named saved changes, relevant branch ancestry,
+            dated handoffs, archived proposals, selected project discussion records, and active runtime entry points.
+            GitHub returned 31 pull requests, four open, and two issues. Local and remote evidence were collected on
+            November 30.
+          </p>
+          <p>
+            Four September inventories supplied a combined 960 historical rows, including extensive overlap, closed work
+            and differing levels of detail. I used their identifiers and recorded proposals as a discovery index. In the
+            list above, related unfinished leaf items share a card when they have the same decision or next test. Status
+            comes from newer evidence where available. No closure is inferred from a branch name, report banner, or a
+            generic passing suite alone.
+          </p>
+          <ul>
+            <li>
+              September <strong>Codex</strong>, 327 rows on the runtime, research, and evidence lineage.
+              <a
+                href="codex-deliverables-for-alan-nsfw/status-and-roadmap-update-checks/project-direction-inventory.csv"
+                >Inventory</a
+              >
+            </li>
+            <li>
+              September <strong>Cursor</strong>, 51 rows on the major directions.
+              <a
+                href="cursor-deliverables-for-alan-nsfw/status-and-roadmap-update-checks/project-direction-inventory.csv"
+                >Inventory</a
+              >
+            </li>
+            <li>
+              September <strong>Fable</strong>, 363 rows including detailed work packages and parked ideas.
+              <a
+                href="claude-deliverables-for-alan-nsfw-fable-5-1/status-and-roadmap-update-checks/project-direction-inventory-2026-09-30.csv"
+                >Inventory</a
+              >
+            </li>
+            <li>
+              September <strong>Opus</strong>, 219 rows including decisions and stranded work.
+              <a href="claude-deliverables-for-alan-nsfw-opus-5-5/status-and-roadmap-update-checks/inventory.csv"
+                >Inventory</a
+              >
+            </li>
+            <li>
+              November <strong>correction reviews and hosting reports</strong>, used to distinguish what landed from
+              what was last observed live.
+              <a href="../HANDOFF-correct-mistake-classes-thermo-nuclear-2026-11-11.md">Correction review</a> ·
+              <a href="vscode-bridge-t3-verification-2026-11-11.md">Hosting verification</a> ·
+              <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/34">Bash change</a>
+            </li>
+          </ul>
+          <p>
+            This is a comprehensive reconciliation of the evidence available here. Unavailable temporary artifacts,
+            unrecorded conversations, decisions on another machine, remote account state, old credential validity, and
+            live provider compatibility remain outside that evidence.
+          </p>
+          <h3>Checks run for this inventory</h3>
+          <ul>
+            <li>
+              The clean main copy passed <strong>1,401 bridge and runner tests</strong> at four-way file concurrency and
+              <strong>128 Starlark tests</strong> with the compiled evaluator. Both completed with zero failed, skipped,
+              cancelled, or unfinished tests. The first root invocation was interrupted before producing a summary. The
+              reported root totals are from the complete rerun.
+            </li>
+            <li>
+              Lint, repository formatting, and the documentation defaults, runtime manifest, and agent-document checks
+              passed. Nine golden replays evaluated all 27 checklist predicates. A cache-only dependency install lacked
+              a package, so the checks used the existing local dependencies copied into the clean report checkout.
+            </li>
+            <li>
+              All check inputs were local or scripted. The inventory does not include fresh live model calls, account or
+              host changes, live safety probes, Linux reruns, or other-machine checks.
+            </li>
+          </ul>
+        </section>
+        <footer><a href="#top">Back to top</a></footer>
+      </main>
+    </div>
+    <script>
+      // Filtering only hides cards. All report text and links work without scripts.
+      (() => {
+        const controls = document.querySelector('.search-controls');
+        const search = document.querySelector('#query');
+        const status = document.querySelector('#status');
+        const area = document.querySelector('#area');
+        const count = document.querySelector('#result-count');
+        const empty = document.querySelector('#empty');
+        const inventory = [...document.querySelectorAll('[data-inventory]')];
+        const cards = [...document.querySelectorAll('.card')];
+
+        function filter() {
+          const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+          let shown = 0;
+          for (const section of inventory) {
+            let sectionMatches = 0;
+            for (const card of section.querySelectorAll('.card')) {
+              const searchable = card.textContent.toLowerCase();
+              const isMatch =
+                (!status.value || card.dataset.status === status.value) &&
+                (!area.value || section.id === area.value) &&
+                terms.every((term) => searchable.includes(term));
+              card.hidden = !isMatch;
+              if (isMatch) sectionMatches += 1;
+            }
+            section.hidden = sectionMatches === 0;
+            document.querySelector('.toc a[href="#' + section.id + '"]').parentElement.hidden = section.hidden;
+            shown += sectionMatches;
+          }
+          empty.hidden = shown !== 0;
+          count.textContent = 'Showing ' + shown + ' of ' + cards.length + ' inventory entries.';
+        }
+
+        controls.hidden = false;
+        search.addEventListener('input', filter);
+        status.addEventListener('change', filter);
+        area.addEventListener('change', filter);
+        document.querySelector('#clear').addEventListener('click', () => {
+          search.value = '';
+          status.value = '';
+          area.value = '';
+          filter();
+          search.focus();
+        });
+        filter();
+      })();
+    </script>
+  </body>
+</html>
