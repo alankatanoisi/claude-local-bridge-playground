@@ -158,6 +158,65 @@ describe('command-builder behavior', () => {
     assert.doesNotMatch(page.evaluate('buildRawCommand()'), /history/);
   });
 
+  for (const [mode, pickerId, customId] of [
+    ['runner', 'model', 'customModel'],
+    ['coordinator', 'coordinatorModel', 'coordinatorCustomModel'],
+  ]) {
+    it(`blocks copying a saved retired model in ${mode} mode until a replacement is chosen`, () => {
+      const retired = 'claude-sonnet-4-5';
+      const page = createHarness({
+        savedState: { commandMode: mode, prompt: 'Keep this saved prompt.', [pickerId]: retired },
+      });
+      const saved = () => JSON.parse(page.storage.get('command-builder-state'));
+      const picker = page.elements.get(pickerId);
+      const custom = page.elements.get(customId);
+      const copy = page.elements.get('copyBtn');
+      const messages = page.elements.get('validationWarnings');
+
+      // The old id is absent from the dropdown, but remains saved until replaced.
+      assert.equal(picker.options.has(retired), false);
+      assert.equal(picker.value, '');
+      assert.equal(copy.disabled, true);
+      assert.match(messages.innerHTML, /Claude Sonnet 4\.5 has retired.*choose another model/i);
+      assert.equal(saved()[pickerId], retired);
+      assert.doesNotMatch(page.evaluate('buildRawCommand()'), /--model ''/);
+      assert.equal(createHarness({ savedState: saved() }).elements.get('copyBtn').disabled, true);
+
+      // An explicit custom id can still override the pending picker choice.
+      custom.value = 'claude-future-9';
+      custom.dispatch('input');
+      assert.equal(copy.disabled, false);
+      assert.match(page.evaluate('buildRawCommand()'), /--model 'claude-future-9'/);
+      custom.value = '';
+      custom.dispatch('input');
+      assert.equal(copy.disabled, true);
+
+      picker.value = 'claude-sonnet-5-5';
+      picker.dispatch('change');
+      assert.equal(copy.disabled, false);
+      assert.doesNotMatch(messages.innerHTML, /has retired/);
+      assert.match(page.evaluate('buildRawCommand()'), /--model 'claude-sonnet-5-5'/);
+      assert.equal(saved()[pickerId], 'claude-sonnet-5-5');
+      assert.equal(saved().prompt, 'Keep this saved prompt.');
+    });
+
+    it(`asks for a model in ${mode} mode if an earlier load already saved a blank picker`, () => {
+      const page = createHarness({
+        savedState: { commandMode: mode, prompt: 'Keep this saved prompt.', [pickerId]: '' },
+      });
+      const copy = page.elements.get('copyBtn');
+      assert.equal(copy.disabled, true);
+      assert.match(page.elements.get('validationWarnings').innerHTML, /choose a model before copying/i);
+      assert.doesNotMatch(page.evaluate('buildRawCommand()'), /--model ''/);
+
+      const picker = page.elements.get(pickerId);
+      picker.value = 'claude-sonnet-5-5';
+      picker.dispatch('change');
+      assert.equal(copy.disabled, false);
+      assert.match(page.evaluate('buildRawCommand()'), /--model 'claude-sonnet-5-5'/);
+    });
+  }
+
   it('warns about session flags the CLI would ignore or silently discard', () => {
     const page = createHarness();
     page.elements.get('prompt').value = 'Continue.';

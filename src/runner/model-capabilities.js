@@ -92,9 +92,10 @@ function thinkingConfigForModel(model, mode, capability, effort) {
       return null;
 
     case 'default-on':
-      // Opus 5 permits thinking to be disabled only at low, medium, or high
-      // effort. The omitted effort value means Anthropic's default (`high`),
-      // so only an explicitly incompatible xhigh/max value is rejected here.
+      // Models with this mode accept thinking off only at low, medium, or high.
+      // An omitted effort uses the model's own API default (high, or medium on
+      // Haiku 5.5), and both of those defaults allow thinking off. Only an
+      // explicit xhigh or max value is rejected here.
       if (
         mode === 'off' &&
         effort &&

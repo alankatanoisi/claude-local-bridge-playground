@@ -55,6 +55,7 @@ class FakeElement {
   constructor({ id = '', type = '', value = '', checked = false, disabled = false, className = '' } = {}) {
     this.id = id;
     this.type = type;
+    this.options = new Map();
     this.value = value;
     this.checked = checked;
     this.disabled = disabled;
@@ -65,12 +66,20 @@ class FakeElement {
     this.style = {};
     this.classList = new FakeClassList(className);
     this.listeners = new Map();
-    this.options = new Map();
 
     // Checkbox inputs live inside a label in the real document. The builder
     // asks for that label to grey out inactive choices, so give each fake input
     // a small parent element that can hold the CSS class.
     this.parentChoice = new FakeElementParent();
+  }
+
+  get value() {
+    return this.selectedValue;
+  }
+
+  set value(value) {
+    // Browsers leave a dropdown unselected when a saved value matches no option.
+    this.selectedValue = this.type === 'select-one' && !this.options.has(value) ? '' : value;
   }
 
   addEventListener(type, callback) {

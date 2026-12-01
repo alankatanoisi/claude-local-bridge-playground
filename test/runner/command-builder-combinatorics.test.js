@@ -219,7 +219,7 @@ describe('command-builder combinatorics: runner flag sweep', () => {
       { model: 'claude-mythos-preview', effort: 'xhigh' },
       { model: 'claude-fable-5', thinking: 'off' },
       { model: 'claude-opus-5', thinking: 'off', effort: 'xhigh' },
-      { model: 'claude-sonnet-4-5', thinking: 'adaptive' },
+      { model: 'claude-haiku-4-5', thinking: 'adaptive' },
       { model: 'claude-sonnet-5', temperature: '0.5' },
       { model: 'claude-haiku-4-5', maxTokens: '100000' },
       { style: 'edit-shell', shellTimeout: '50' },

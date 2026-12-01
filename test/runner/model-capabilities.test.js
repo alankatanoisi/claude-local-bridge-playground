@@ -84,7 +84,7 @@ describe('model-aware effort and thinking controls', () => {
 
   it('rejects adaptive thinking on known older models', () => {
     assert.throws(
-      () => resolveModelControls({ model: 'claude-sonnet-4-5', thinking: 'adaptive' }),
+      () => resolveModelControls({ model: 'claude-haiku-4-5', thinking: 'adaptive' }),
       /adaptive is not supported/,
     );
   });

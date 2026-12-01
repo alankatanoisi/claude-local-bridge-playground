@@ -370,7 +370,7 @@ describe('command-builder v2: generated runner commands parse and satisfy CLI in
       { model: { id: 'claude-mythos-preview', effort: 'xhigh' } },
       { model: { id: 'claude-fable-5', thinking: 'off' } },
       { model: { id: 'claude-opus-5', thinking: 'off', effort: 'max' } },
-      { model: { id: 'claude-sonnet-4-5', thinking: 'adaptive' } },
+      { model: { id: 'claude-haiku-4-5', thinking: 'adaptive' } },
       { model: { id: 'claude-sonnet-5', temperature: '0.5' } },
       { model: { id: 'claude-haiku-4-5', maxTokens: 100000 } },
       { shell: 'ask', shellTimeout: 50 },
@@ -424,6 +424,40 @@ describe('command-builder v2: generated runner commands parse and satisfy CLI in
     }
     assert.equal(n, (offered.length + 1) * 6 * 3 * 3);
   });
+
+  for (const engine of ['runner', 'coordinator']) {
+    it(`blocks copying a saved retired model in ${engine} mode until a replacement is chosen`, () => {
+      const retired = 'claude-sonnet-4-5';
+      // Storage and share links both run the saved object through normalize.
+      const saved = Core.normalize({ engine, prompt: 'Keep this saved prompt.', model: { id: retired } });
+      assert.equal(
+        Core.MODEL_RULES.some((rule) => rule.id === retired),
+        false,
+      );
+
+      const pending = Core.derive(saved);
+      assert.equal(pending.blocked, true);
+      assert.match(pending.errors.join('\n'), /Claude Sonnet 4\.5 has retired.*choose another model/i);
+      assert.doesNotMatch(pending.warnings.join('\n'), /not in the local catalog/);
+      const reopened = Core.normalize(Core.serialize(pending.state));
+      assert.equal(reopened.model.id, retired);
+      assert.equal(Core.derive(reopened).blocked, true);
+
+      reopened.model.custom = 'claude-future-9';
+      const overridden = Core.derive(reopened);
+      assert.equal(overridden.blocked, false);
+      assert.match(overridden.command, /--model claude-future-9/);
+      reopened.model.custom = '';
+      assert.equal(Core.derive(reopened).blocked, true);
+
+      reopened.model.id = 'claude-sonnet-5-5';
+      const replacement = Core.derive(reopened);
+      assert.equal(replacement.blocked, false);
+      assert.match(replacement.command, /--model claude-sonnet-5-5/);
+      assert.equal(Core.serialize(replacement.state).model.id, 'claude-sonnet-5-5');
+      assert.equal(replacement.state.prompt, 'Keep this saved prompt.');
+    });
+  }
 
   it('response-token ceiling equals deriveContextPolicy', () => {
     for (const rule of Core.MODEL_RULES) {
