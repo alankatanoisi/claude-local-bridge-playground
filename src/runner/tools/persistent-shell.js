@@ -11,10 +11,9 @@
  *
  * One process runs exactly ONE command (owner decision, 2026-11-12).
  *   As soon as a command finishes, its process is retired and a replacement is
- *   started in the background. Nothing a command leaves behind — shell
- *   options (`shopt`), the current folder (`cd`), variables, functions — can
- *   reach a later command, because no later command ever runs in that
- *   process. This matters for safety: the shell scanner judges one command's
+ *   started in the background. State held inside that Bash (shell options,
+ *   current folder, variables, and functions) goes away with the process.
+ *   This matters for safety: the shell scanner judges one command's
  *   text at a time and models bash's DEFAULT behavior. When a single process
  *   was reused, `shopt -s dotglob` in one call followed by `cat *rc` in the
  *   next passed the scanner and read a protected dot-file. See
@@ -35,9 +34,9 @@
  *     approved to execute.
  *   - Per-call timeout and per-call output cap kill the process outright, so
  *     a hung or runaway command cannot starve or OOM the runner.
- *   - Every process is spawned with the same safety.buildSafeEnv() result
- *     that spawnSync uses, so env scrubbing (and the --no-network proxy
- *     settings) apply freshly to every command.
+ *   - Every process starts from the scrubbed environment supplied by bash.js,
+ *     including any --no-network proxy settings. The fast launcher also
+ *     removes BASH_ENV and ENV, which can name shell startup files.
  *   - If the env/cwd a caller passes does not match, the waiting process is
  *     discarded and a new one is started for the new context.
  *   - A waiting process was started in the working folder as it existed at
@@ -91,11 +90,15 @@ class PersistentShell {
   }
 
   _spawn() {
-    // --norc / --noprofile keeps startup deterministic. -i would enable
-    // job control noise; we leave it off and rely on the sentinel.
+    // Bash can read a startup file named by the environment even with these
+    // flags. Remove both startup-file settings from the child's copy so the
+    // caller's environment and the saved matching key still agree.
+    const env = { ...this.env };
+    delete env.BASH_ENV;
+    delete env.ENV;
     const child = spawn('/bin/bash', ['--norc', '--noprofile'], {
       cwd: this.cwd,
-      env: this.env,
+      env,
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     // Don't let a waiting shell keep the parent process alive. If

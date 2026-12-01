@@ -40,6 +40,30 @@ describe('persistent-shell', { skip: !hasBash }, () => {
     shell.shutdown();
   });
 
+  it('keeps startup-file variables out of the pre-started Bash environment', async (t) => {
+    // The paths name files that do not exist. This checks what Bash receives
+    // without creating or running a startup script.
+    const env = Object.freeze({
+      ...baseEnv,
+      BASH_ENV: path.join(tmpDir, 'unused-bash-startup'),
+      ENV: path.join(tmpDir, 'unused-posix-startup'),
+      RUNNER_TEST_VALUE: 'kept',
+      HTTPS_PROXY: 'http://127.0.0.1:1',
+    });
+    const shell = new PersistentShell({ cwd: tmpDir, env });
+    t.after(() => shell.shutdown());
+
+    shell.prewarm();
+    const waitingPid = shell.child?.pid;
+    assert.equal(typeof waitingPid, 'number', 'a Bash process is waiting');
+    const result = await shell.run(
+      'printf "%s|%s|%s|%s|%s\\n" "$$" "${BASH_ENV-unset}" "${ENV-unset}" "$RUNNER_TEST_VALUE" "$HTTPS_PROXY"',
+    );
+    assert.equal(result.exitCode, 0);
+    assert.equal(result.stdout.trim(), `${waitingPid}|unset|unset|kept|http://127.0.0.1:1`);
+    assert.equal(shell.matches(tmpDir, env), true, 'the original environment stays intact');
+  });
+
   it('starts every command in the same working directory', async () => {
     const shell = new PersistentShell({ cwd: tmpDir, env: baseEnv });
     const a = await shell.run('pwd');
