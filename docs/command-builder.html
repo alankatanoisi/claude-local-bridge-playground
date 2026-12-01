@@ -2268,6 +2268,9 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
       // Runtime effort vocabulary (src/runner/model-catalog.js EFFORT_LEVELS).
       const EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'];
 
+      // This id can still appear in settings saved before it left the pickers.
+      const RETIRED_SONNET_4_5_ID = 'claude-sonnet-4-5';
+
       // Model rules mirrored from src/runner/model-catalog.js CATALOG_ENTRIES.
       // test/runner/command-builder-combinatorics.test.js compares every
       // offered model, effort, thinking, and temperature choice against the
@@ -2438,11 +2441,16 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
         return promptText.trim();
       }
 
+      function getPickerModelId(picker) {
+        // A real dropdown selection replaces the retired id kept from storage.
+        return picker.value || picker.dataset.retiredModel || '';
+      }
+
       function getEffectiveModel() {
         // A custom id deliberately overrides the curated picker. The runner
         // passes future ids through while warning when catalog metadata is
         // unavailable, so the builder should preserve that escape hatch.
-        return customModel.value.trim() || model.value;
+        return customModel.value.trim() || getPickerModelId(model);
       }
 
       function buildCommandParts() {
@@ -2491,7 +2499,7 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
           }
         }
         const effectiveModel = getEffectiveModel();
-        if (effectiveModel !== DEFAULTS.model) parts.push('--model ' + shellQuote(effectiveModel));
+        if (effectiveModel && effectiveModel !== DEFAULTS.model) parts.push('--model ' + shellQuote(effectiveModel));
         if (+maxTokens.value !== DEFAULTS.maxTokens) parts.push('--max-tokens ' + maxTokens.value);
         if (+maxSteps.value !== DEFAULTS.maxSteps) parts.push('--max-steps ' + maxSteps.value);
         if (temperature.value.trim()) parts.push('--temperature ' + temperature.value.trim());
@@ -2598,7 +2606,7 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
       }
 
       function getEffectiveCoordinatorModel() {
-        return coordinatorCustomModel.value.trim() || coordinatorModel.value;
+        return coordinatorCustomModel.value.trim() || getPickerModelId(coordinatorModel);
       }
 
       function buildCoordinatorCommandParts() {
@@ -2610,7 +2618,7 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
         if (coordinatorSessionId.value.trim()) {
           parts.push('--session-id ' + shellQuote(coordinatorSessionId.value.trim()));
         }
-        if (effectiveModel !== DEFAULTS.model) parts.push('--model ' + shellQuote(effectiveModel));
+        if (effectiveModel && effectiveModel !== DEFAULTS.model) parts.push('--model ' + shellQuote(effectiveModel));
         if (+coordinatorMaxTokens.value !== DEFAULTS.maxTokens) {
           parts.push('--max-tokens ' + coordinatorMaxTokens.value);
         }
@@ -2970,6 +2978,7 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
         // user's selections. Unsupported choices are greyed out, and a saved
         // selection that became incompatible is also surfaced as a warning.
         const selectedModel = coordinatorOn ? getEffectiveCoordinatorModel() : getEffectiveModel();
+        const selectedCustomModel = (coordinatorOn ? coordinatorCustomModel : customModel).value.trim();
         const selectedEffort = coordinatorOn ? coordinatorEffort : effort;
         const selectedThinking = coordinatorOn ? coordinatorThinking : thinking;
         const selectedTemperature = coordinatorOn ? coordinatorTemperature : temperature;
@@ -3032,6 +3041,13 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
         const targetFolder = cwd.value.trim();
         const validationErrors = [];
         const validationWarnings = [];
+
+        if (selectedModel === RETIRED_SONNET_4_5_ID && !selectedCustomModel) {
+          validationErrors.push('Claude Sonnet 4.5 has retired. Choose another model before copying.');
+        } else if (!selectedModel) {
+          // A previous version may already have saved a blank dropdown value.
+          validationErrors.push('Choose a model before copying.');
+        }
 
         if (!promptText && (coordinatorOn || (!reviewMemory.checked && !replayMode.checked && !repairMode.checked))) {
           validationErrors.push(
@@ -3200,7 +3216,7 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
           );
 
         const validationEl = document.getElementById('validationWarnings');
-        if ((coordinatorOn ? coordinatorCustomModel : customModel).value.trim()) {
+        if (selectedCustomModel) {
           validationWarnings.push(
             'Custom model id overrides the picker. Unknown future ids pass through with conservative runtime estimates.',
           );
@@ -3514,7 +3530,7 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
           promptArgs: promptArgs.value,
           attachmentMode: attachmentMode.value,
           attachedPaths: attachedPaths.value,
-          model: model.value,
+          model: getPickerModelId(model),
           customModel: customModel.value,
           maxSteps: maxSteps.value,
           maxTokens: maxTokens.value,
@@ -3593,7 +3609,7 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
           coordinatorSkills: coordinatorSkills.checked,
           coordinatorTestWatch: coordinatorTestWatch.checked,
           coordinatorResearchPlan: coordinatorResearchPlan.value,
-          coordinatorModel: coordinatorModel.value,
+          coordinatorModel: getPickerModelId(coordinatorModel),
           coordinatorCustomModel: coordinatorCustomModel.value,
           coordinatorMaxTokens: coordinatorMaxTokens.value,
           coordinatorMaxSteps: coordinatorMaxSteps.value,
@@ -3737,7 +3753,15 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
           coordinatorBridgeUrl,
         };
         for (const key of textKeys) {
-          if (state[key] !== undefined && elMap[key]) elMap[key].value = state[key];
+          const field = elMap[key];
+          if (state[key] === undefined || !field) continue;
+          const value = state[key];
+          if (field === model || field === coordinatorModel) {
+            // The dropdown becomes blank if it lacks this option. Remember why
+            // so saving the form again does not discard the old selection.
+            field.dataset.retiredModel = value === RETIRED_SONNET_4_5_ID ? value : '';
+          }
+          field.value = value;
         }
         // Bool keys
         const boolMap = {
