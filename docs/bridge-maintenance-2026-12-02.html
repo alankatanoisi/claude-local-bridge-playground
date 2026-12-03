@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bridge maintenance check — December 2, 2026</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #eef3f8; color: #203446; font: 17px/1.7 system-ui, sans-serif; }
+      main { max-width: 980px; margin: 42px auto; padding: 46px 54px; background: white; border-radius: 24px; box-shadow: 0 18px 65px #243d5512; }
+      .eyebrow { color: #276d66; text-transform: uppercase; letter-spacing: 0.13em; font-size: 12px; font-weight: 750; }
+      h1 { font-size: 36px; line-height: 1.2; letter-spacing: -0.03em; }
+      h2 { font-size: 24px; margin-top: 38px; border-top: 1px solid #dce5ed; padding-top: 24px; }
+      code { background: #f0f4f7; border-radius: 5px; padding: 2px 5px; font-size: 0.85em; }
+      a { color: #186e9b; }
+      table { border-collapse: collapse; width: 100%; margin: 16px 0 8px; }
+      th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e3ebf2; }
+      th { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #5b7083; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">Claude playground · December 2, 2026</div>
+      <h1>Bridge maintenance check</h1>
+      <p>
+        All three managed bridge modes (<strong>standalone</strong>, <strong>desktop</strong>, and
+        <strong>browser</strong>) passed live buffered, streaming, and <code>list_files</code>
+        runner-loop checks against the current installed snapshot. Official Anthropic model, pricing,
+        effort, thinking, and deprecation pages matched the local catalog with zero drift.
+      </p>
+      <p>
+        Checked on branch <code>main</code> in
+        <code>/Users/alanman/Developer/claude-local-bridge-playground</code>. The Markdown twin is
+        <a href="bridge-maintenance-2026-12-02.md">bridge-maintenance-2026-12-02.md</a>.
+      </p>
+
+      <h2>Fingerprint status and channel blocker</h2>
+      <table>
+        <tr><th>Field</th><th>Saved fallback (Nov 30)</th><th>Local capture (Dec 2)</th><th>npm registry (Dec 2)</th></tr>
+        <tr><td>Claude Code</td><td>2.1.333</td><td>2.1.332</td><td><code>stable</code>: 2.1.332 / <code>latest</code>: 2.1.335</td></tr>
+        <tr><td>User agent</td><td>claude-cli/2.1.333 (external, sdk-cli)</td><td>claude-cli/2.1.332 (external, sdk-cli)</td><td>—</td></tr>
+        <tr><td>Runtime</td><td>v26.12.1</td><td>v26.12.1</td><td>—</td></tr>
+        <tr><td>Library</td><td>0.128.0</td><td>0.128.0</td><td>—</td></tr>
+      </table>
+      <p>
+        <code>claude update</code> reported that the local binary is up to date on the
+        <code>stable</code> channel at <strong>2.1.332</strong>, while npm <code>latest</code> is
+        <strong>2.1.335</strong>. Because a 2.1.335 binary cannot be captured without switching
+        Claude Code's update channel, the fallback stays at <strong>2.1.333</strong> (never guessed
+        and never downgraded). All non-version stable headers and the agent-identity system block
+        matched. A billing block was observed in the live capture and was not saved.
+      </p>
+      <p>
+        Ledger records (UTC filenames for December 2 Pacific):
+        <a href="automation-ledger/fingerprint-checks/2026-12-03T01-02-12-346Z-prepare.html">prepare check</a>
+        and
+        <a href="automation-ledger/fingerprint-checks/2026-12-03T03-59-05-032Z-check.html">final check</a>.
+      </p>
+
+      <h2>Model catalog and T3 ACP</h2>
+      <p>
+        Catalog revision <code>2026-11-30-lifecycle-provenance</code> and default model
+        <code>claude-sonnet-5</code> required no changes. Official pages fetched December 2, 2026:
+        <a href="https://platform.claude.com/docs/en/about-claude/models/overview">models overview</a>,
+        <a href="https://platform.claude.com/docs/en/about-claude/pricing">pricing</a>,
+        <a href="https://platform.claude.com/docs/en/build-with-claude/effort">effort</a>,
+        <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">thinking</a>, and
+        <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">deprecations</a>.
+      </p>
+      <p>
+        Protocol check via <code>bin/t3-bridge-runner.sh</code> reported
+        <code>bridge-runner-acp</code> version <code>1.0.0+2026-11-30-lifecycle-provenance</code>,
+        advertised 10 models on both <code>cursor/list_available_models</code> and
+        <code>session/new</code>, and accepted <code>session/set_model</code> for all 10.
+        <code>bin/t3-cursor-shim.sh about --format json</code> reported
+        <code>2026.11.30-bridge-runner-nightly</code>. The visible T3 desktop picker was not inspected.
+      </p>
+
+      <h2>Installed hosts and live verification</h2>
+      <p>
+        Installed snapshot:
+        <code>/Users/alanman/Library/Application Support/Claude Bridge Lab/releases/2026-12-01T04-56-10-169Z-166830</code>.
+        All 152 files under <code>src/</code> match the checkout across standalone, desktop, and
+        browser copies (fingerprint 2.1.333).
+      </p>
+      <table>
+        <tr><th>Mode</th><th>Port</th><th>Buffered</th><th>Streaming</th><th>Runner <code>list_files</code></th></tr>
+        <tr><td>Standalone (initial)</td><td>11467</td><td>HTTP 200, pass (550 B)</td><td>HTTP 200, pass (1,393 B)</td><td>Exit 0, 1 call, 1 ok</td></tr>
+        <tr><td>Desktop</td><td>11447</td><td>HTTP 200, pass (550 B)</td><td>HTTP 200, pass (1,405 B)</td><td>Exit 0, 1 call, 1 ok</td></tr>
+        <tr><td>Browser</td><td>11457</td><td>HTTP 200, pass (550 B)</td><td>HTTP 200, pass (1,399 B)</td><td>Exit 0, 1 call, 1 ok</td></tr>
+        <tr><td>Standalone (restored)</td><td>11467</td><td>HTTP 200, pass (550 B)</td><td>HTTP 200, pass (1,378 B)</td><td>Exit 0, 1 call, 1 ok</td></tr>
+      </table>
+      <p>
+        Browser mode was verified by signing into the local editor at
+        <code>http://127.0.0.1:18080</code> (password never recorded). Desktop and browser were
+        stopped afterward; <strong>standalone</strong> was restored and re-verified.
+      </p>
+
+      <h2>Automated checks</h2>
+      <ul>
+        <li><code>npm run lint</code>: passed</li>
+        <li><code>npm run check:docs</code>: passed (22 tools, 78 CLI flags, 18 models, 24 primitives, 10 mirrored rules)</li>
+        <li><code>npm run format:check</code>: passed</li>
+        <li><code>npm --prefix starlark-host test</code>: 128 passed, 0 failed, 0 skipped</li>
+        <li><code>npm test</code>: first run inside sandbox failed on sandbox filesystem restrictions; full run outside sandbox passed 1,409 of 1,409 (0 failed, 0 skipped, 0 TODO)</li>
+      </ul>
+
+      <h2>Skipped checks and next step</h2>
+      <p>
+        Ordinary VS Code (port <code>11437</code>) was outside this check. To refresh the fallback
+        fingerprint to <strong>2.1.335</strong>, either switch local Claude Code from the
+        <code>stable</code> channel to <code>latest</code> or wait until <code>stable</code>
+        advances past 2.1.333, then run <code>npm run fingerprint:prepare</code>.
+      </p>
+    </main>
+  </body>
+</html>
