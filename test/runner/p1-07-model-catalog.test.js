@@ -42,7 +42,7 @@ describe('P1-07 model catalog', () => {
   });
 
   it('has a version and provenance-annotated sources', () => {
-    assert.equal(catalog.CATALOG_VERSION, '2026-11-30-lifecycle-provenance');
+    assert.equal(catalog.CATALOG_VERSION, '2026-12-06-mythos-preview-limits');
     assert.ok(catalog.CATALOG_SOURCES.length > 0);
     for (const source of catalog.CATALOG_SOURCES) {
       assert.ok(source.id && source.url && source.status, 'every source names id/url/status');

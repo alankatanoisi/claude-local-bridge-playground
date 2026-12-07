@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>2026-12-06 21:01 America/Los_Angeles</title>
+    <style>
+      body { margin: 0; background: #eef3f8; color: #203446; font: 17px/1.7 system-ui, sans-serif; }
+      main { max-width: 860px; margin: 42px auto; padding: 40px 48px; background: white; border-radius: 20px; }
+      h1 { font-size: 28px; }
+      code { background: #f0f4f7; border-radius: 5px; padding: 2px 5px; }
+      .warn { background: #fff4e0; border-left: 4px solid #c27b00; padding: 12px 16px; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>2026-12-06 21:01 America/Los_Angeles</h1>
+      <p>First prepare run of the December 6, 2026 weekly maintenance pass (T3 Code scheduled task). The Markdown twin is <a href="2026-12-07T05-01-01-814Z-prepare.md">2026-12-07T05-01-01-814Z-prepare.md</a>.</p>
+      <p class="warn"><strong>Contaminated capture — do not use as a fingerprint reading.</strong> This run inherited the parent T3 Code session's environment (for example <code>CLAUDE_CODE_ENTRYPOINT</code> and the Agent SDK version), so the probe reported a T3 entrypoint label in its user agent instead of <code>sdk-cli</code>, and the billing block was absent. The script was fixed in the same pass to scrub inherited Claude/Anthropic variables; the clean recapture is <a href="2026-12-07T05-02-39-147Z-prepare.html">2026-12-07T05-02-39-147Z-prepare</a>. No patch was written because of the release mismatch below.</p>
+      <ul>
+        <li>Mode: prepare</li>
+        <li>Branch: <code>codex/fingerprint-refresh-2026-12-06</code></li>
+        <li>Local Claude Code: 2.1.332 (native installer on the <code>stable</code> channel)</li>
+        <li>npm latest: 2.1.337 (npm <code>stable</code> dist-tag is 2.1.332)</li>
+        <li>Fallback before the run: 2.1.333</li>
+        <li>Body system blocks: identity line matched; billing block absent (an effect of the contamination)</li>
+        <li>Action: skipped — the installed Claude Code is not npm latest</li>
+      </ul>
+      <p>This page excludes authorization values, tokens, request bodies, billing values, and account identifiers.</p>
+    </main>
+  </body>
+</html>

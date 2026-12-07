@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>2026-12-06 21:02 America/Los_Angeles</title>
+    <style>
+      body { margin: 0; background: #eef3f8; color: #203446; font: 17px/1.7 system-ui, sans-serif; }
+      main { max-width: 860px; margin: 42px auto; padding: 40px 48px; background: white; border-radius: 20px; }
+      h1 { font-size: 28px; }
+      code { background: #f0f4f7; border-radius: 5px; padding: 2px 5px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>2026-12-06 21:02 America/Los_Angeles</h1>
+      <p>Clean recapture for the December 6, 2026 maintenance pass, run after the capture-environment fix (inherited <code>CLAUDE*</code> and <code>ANTHROPIC_*</code> variables are now scrubbed before the probe starts). The Markdown twin is <a href="2026-12-07T05-02-39-147Z-prepare.md">2026-12-07T05-02-39-147Z-prepare.md</a>.</p>
+      <ul>
+        <li>Mode: prepare</li>
+        <li>Branch: <code>codex/fingerprint-refresh-2026-12-06</code></li>
+        <li>Local Claude Code: 2.1.332 (<code>claude update</code> reported it up to date on the <code>stable</code> channel)</li>
+        <li>npm latest: 2.1.337 (npm <code>stable</code> dist-tag is 2.1.332)</li>
+        <li>Fallback before the run: 2.1.333</li>
+        <li>Observed header difference: <code>user-agent</code> version only (2.1.332 vs 2.1.333, both <code>external, sdk-cli</code>); all other stable headers matched</li>
+        <li>Body system blocks: identity line matched; billing block present in the live capture and absent from the saved fallback (value not recorded)</li>
+        <li>Action: skipped — the working tree already held the fix, and the release mismatch would have blocked a patch anyway</li>
+      </ul>
+      <p>This page excludes authorization values, tokens, request bodies, billing values, and account identifiers.</p>
+    </main>
+  </body>
+</html>

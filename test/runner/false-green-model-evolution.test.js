@@ -164,9 +164,9 @@ describe('FG-H catalog bookkeeping', () => {
   // staleness report would be a lie. Pinning (fingerprint, version) as a PAIR
   // makes editing the data without re-dating it a hard failure.
   it('FG-H3: changing catalog facts requires bumping CATALOG_VERSION', () => {
-    // Re-pinned when both deprecated models gained their lifecycle citations.
-    const PINNED_FINGERPRINT = '105556eb53d1a37b';
-    const PINNED_VERSION = '2026-11-30-lifecycle-provenance';
+    // Re-pinned 2026-12-06: Mythos Preview context 200K->1M and output 64K->128K (official pages).
+    const PINNED_FINGERPRINT = 'c4b4b3d74e7b1ca0';
+    const PINNED_VERSION = '2026-12-06-mythos-preview-limits';
 
     if (catalogFingerprint() !== PINNED_FINGERPRINT) {
       assert.notEqual(
