@@ -343,3 +343,68 @@ describe('fingerprint automation records and prepare guard', () => {
     secondRelease();
   });
 });
+
+// Regression guard (2026-12-06): a scheduled run inside T3 Code inherited the
+// parent session's CLAUDE_CODE_ENTRYPOINT / Agent SDK variables, so the probe
+// reported `(external, t3-code, agent-sdk/…)` instead of a plain terminal
+// `claude -p`. The capture environment must not depend on who launched it.
+describe('fingerprint capture environment', () => {
+  const parentSession = {
+    PATH: '/usr/bin:/bin',
+    HOME: '/Users/example',
+    CLAUDECODE: '1',
+    CLAUDE_CODE_ENTRYPOINT: 't3-code',
+    CLAUDE_AGENT_SDK_VERSION: '0.3.321',
+    CLAUDE_CODE_SESSION_ID: 'parent-session-id',
+    CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS: '1',
+    CLAUDE_CONFIG_DIR: '/Users/example/.claude',
+    ANTHROPIC_API_KEY: 'parent-api-key',
+    ANTHROPIC_CUSTOM_HEADERS: 'x-parent: yes',
+    ANTHROPIC_BASE_URL: 'https://api.example.invalid',
+    HTTPS_PROXY: 'http://proxy.example.invalid:8080',
+    https_proxy: 'http://proxy.example.invalid:8080',
+  };
+
+  it('drops every inherited Claude/Anthropic and proxy variable', () => {
+    const environment = automation.buildCaptureEnvironment(parentSession, 4567, '/tmp/probe-config');
+    for (const name of [
+      'CLAUDECODE',
+      'CLAUDE_CODE_ENTRYPOINT',
+      'CLAUDE_AGENT_SDK_VERSION',
+      'CLAUDE_CODE_SESSION_ID',
+      'CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS',
+      'ANTHROPIC_API_KEY',
+      'ANTHROPIC_CUSTOM_HEADERS',
+      'HTTPS_PROXY',
+      'https_proxy',
+    ]) {
+      assert.equal(Object.hasOwn(environment, name), false, `${name} leaked into the probe environment`);
+    }
+  });
+
+  it('keeps ordinary variables and sets only the probe’s own Claude settings', () => {
+    const environment = automation.buildCaptureEnvironment(parentSession, 4567, '/tmp/probe-config');
+    assert.equal(environment.PATH, '/usr/bin:/bin');
+    assert.equal(environment.HOME, '/Users/example');
+    assert.equal(environment.ANTHROPIC_BASE_URL, 'http://127.0.0.1:4567');
+    assert.equal(environment.CLAUDE_CONFIG_DIR, '/tmp/probe-config');
+    assert.equal(environment.ANTHROPIC_AUTH_TOKEN, 'dummy-local-fingerprint-token');
+    assert.equal(environment.CLAUDE_CODE_OAUTH_TOKEN, 'dummy-local-fingerprint-token');
+    const claudeNames = Object.keys(environment)
+      .filter((name) => /^(CLAUDE|ANTHROPIC_)/.test(name))
+      .sort();
+    assert.deepEqual(claudeNames, [
+      'ANTHROPIC_AUTH_TOKEN',
+      'ANTHROPIC_BASE_URL',
+      'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC',
+      'CLAUDE_CODE_OAUTH_TOKEN',
+      'CLAUDE_CONFIG_DIR',
+    ]);
+  });
+
+  it('does not mutate the caller’s environment object', () => {
+    const before = { ...parentSession };
+    automation.buildCaptureEnvironment(parentSession, 4567, '/tmp/probe-config');
+    assert.deepEqual(parentSession, before);
+  });
+});

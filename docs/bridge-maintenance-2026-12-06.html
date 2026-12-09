@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bridge maintenance check — December 6, 2026</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #eef3f8; color: #203446; font: 17px/1.7 system-ui, sans-serif; }
+      main { max-width: 980px; margin: 42px auto; padding: 46px 54px; background: white; border-radius: 24px; box-shadow: 0 18px 65px #243d5512; }
+      .eyebrow { color: #276d66; text-transform: uppercase; letter-spacing: 0.13em; font-size: 12px; font-weight: 750; }
+      h1 { font-size: 36px; line-height: 1.2; letter-spacing: -0.03em; }
+      h2 { font-size: 24px; margin-top: 38px; border-top: 1px solid #dce5ed; padding-top: 24px; }
+      code { background: #f0f4f7; border-radius: 5px; padding: 2px 5px; font-size: 0.85em; }
+      a { color: #186e9b; }
+      .table-wrap { overflow-x: auto; }
+      table { border-collapse: collapse; width: 100%; margin: 16px 0 8px; }
+      th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e3ebf2; }
+      th { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #5b7083; }
+      .pass { color: #1d7a45; font-weight: 650; }
+      .fail { color: #a8321e; font-weight: 650; }
+      .skip { color: #8a6100; font-weight: 650; }
+      .callout { background: #f3f8fc; border-left: 4px solid #186e9b; padding: 14px 18px; border-radius: 10px; }
+      .warn { background: #fff4e0; border-left: 4px solid #c27b00; padding: 14px 18px; border-radius: 10px; }
+      @media (max-width: 640px) { main { margin: 16px; padding: 24px 20px; } h1 { font-size: 28px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">Claude playground · December 6, 2026 · weekly scheduled run</div>
+      <h1>Bridge maintenance check</h1>
+      <p>
+        <strong>Two real changes were found and fixed; one mode could not be tested.</strong> The fingerprint
+        capture was picking up the parent T3 session's identity, and the model catalog had three stale facts
+        about limited-access Mythos models. Standalone and desktop passed every live check. Browser mode was
+        waiting at its login page with nobody present to paste the password.
+      </p>
+      <p>
+        Worked in the T3 worktree
+        <code>/Users/alanman/.t3/worktrees/claude-local-bridge-playground/t3-76856322-33d65756bb35d84f</code>
+        on branch <code>codex/fingerprint-refresh-2026-12-06</code> (from <code>origin/main</code> at
+        <code>8f09860</code>). The Markdown twin is
+        <a href="bridge-maintenance-2026-12-06.md">bridge-maintenance-2026-12-06.md</a>.
+      </p>
+
+      <h2>1. The fingerprint capture bug</h2>
+      <p>
+        The fingerprint script starts a throwaway <code>claude -p</code> pointed at a fake local server and
+        records the headers it sends. This is how the bridge learns what a real Claude Code request looks like.
+        The probe was built from the caller's full environment (<code>...process.env</code>). Inside this T3
+        scheduled task, that environment includes variables such as <code>CLAUDE_CODE_ENTRYPOINT</code> and
+        the Agent SDK version.
+      </p>
+      <div class="warn">
+        <strong>What went wrong:</strong> the first capture reported <code>(external, t3-code, agent-sdk/…)</code>
+        in its user agent instead of <code>(external, sdk-cli)</code>, and the billing block disappeared. If the
+        versions had matched, <code>prepare</code> would have written that label into the bridge's saved
+        fingerprint and silently changed which entrypoint the bridge claims to be. Nothing left the machine:
+        the probe only talks to a localhost mock.
+      </div>
+      <p>
+        <strong>Fix:</strong> a new <code>buildCaptureEnvironment()</code> drops every inherited
+        <code>CLAUDE*</code> and <code>ANTHROPIC_*</code> variable and the proxy settings, then sets only the
+        probe's dummy credentials and mock URL. Three new tests pin the behavior. The clean recapture showed
+        <code>sdk-cli</code> again, with the version as the only header difference.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Field</th><th>Saved fallback (Nov 30)</th><th>Clean capture (Dec 6)</th><th>npm (Dec 6)</th></tr>
+          <tr><td>Claude Code</td><td>2.1.333</td><td>2.1.332</td><td><code>stable</code> 2.1.332 · <code>latest</code> 2.1.337</td></tr>
+          <tr><td>User agent</td><td>claude-cli/2.1.333 (external, sdk-cli)</td><td>claude-cli/2.1.332 (external, sdk-cli)</td><td>—</td></tr>
+          <tr><td>Identity block</td><td>Agent SDK identity line</td><td>matched</td><td>—</td></tr>
+          <tr><td>Billing block</td><td>not persisted</td><td>present (value not recorded)</td><td>—</td></tr>
+        </table>
+      </div>
+      <p>
+        <code>claude update</code> said <em>"Claude Code is up to date (2.1.332)"</em> on the <code>stable</code>
+        channel. Reaching 2.1.337 needs a channel switch, which is your decision. The fallback stays at 2.1.333,
+        and the version test was not touched.
+      </p>
+      <p>Ledger entries (UTC filenames, all December 6 Pacific):</p>
+      <ul>
+        <li><a href="automation-ledger/fingerprint-checks/2026-12-07T05-01-01-814Z-prepare.html">21:01 prepare</a>: contaminated capture, kept as evidence</li>
+        <li><a href="automation-ledger/fingerprint-checks/2026-12-07T05-02-39-147Z-prepare.html">21:02 prepare</a>: clean recapture after the fix</li>
+        <li><a href="automation-ledger/fingerprint-checks/2026-12-07T05-14-01-057Z-check.html">21:14 check</a>: final check</li>
+      </ul>
+
+      <h2>2. Model catalog refresh</h2>
+      <p>
+        Official pages fetched as raw Markdown on December 6:
+        <a href="https://platform.claude.com/docs/en/about-claude/models/overview">models overview</a>,
+        <a href="https://platform.claude.com/docs/en/about-claude/pricing">pricing</a>,
+        <a href="https://platform.claude.com/docs/en/build-with-claude/effort">effort</a>,
+        <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">thinking</a>,
+        <a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking">extended thinking</a>,
+        <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">deprecations</a>, and 17
+        per-model pages. Five comparers each checked one dimension. Every claimed difference then had to
+        survive two skeptics trying to refute it, followed by a hand re-read of the page text.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Dimension</th><th>Facts</th><th>Drift kept</th><th>Result</th></tr>
+          <tr><td>Pricing</td><td>72</td><td>0</td><td class="pass">all rates, cache multipliers, and the Haiku 5.5 tier above 100K match</td></tr>
+          <tr><td>Effort</td><td>42</td><td>0</td><td class="pass">defaults and xhigh/max availability match</td></tr>
+          <tr><td>Thinking</td><td>42</td><td>0</td><td class="pass">all thinking-mode rules match</td></tr>
+          <tr><td>Lifecycle</td><td>31</td><td>1</td><td>Mythos 5.1 access note was stale</td></tr>
+          <tr><td>Per-model specs</td><td>86</td><td>2</td><td>Mythos Preview context and output limits</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Mythos Preview:</strong> context window 200K → <strong>1M</strong>. The pricing page says it includes "the full 1M token context window at standard pricing".</li>
+        <li><strong>Mythos Preview:</strong> max output 64K → <strong>128K</strong>, per the thinking page's output-limits table. Both command builders were updated to match.</li>
+        <li><strong>Mythos 5.1:</strong> the note no longer says "Project Glasswing". It now uses the page's wording: "organizations verified through Anthropic's verification programs". The limited-availability label was already right.</li>
+        <li>Catalog version is now <code>2026-12-06-mythos-preview-limits</code>. The default model (<code>claude-sonnet-5</code>) and the matcher order are unchanged. T3's <code>cliVersion</code> is now <code>2026.12.06-bridge-runner-nightly</code>.</li>
+        <li>Refuted (not drift): four retired models are on the pricing page without catalog entries. Dropping retired models is deliberate.</li>
+      </ul>
+
+      <h2>3. T3 ACP protocol check</h2>
+      <p>
+        A handshake-only probe of <code>bin/t3-bridge-runner.sh</code> sent no prompt, so no host started and
+        no model was called. The agent version was <code>1.0.0+2026-12-06-mythos-preview-limits</code>.
+        <code>cursor/list_available_models</code> and <code>session/new</code> advertised the same 10 models
+        (current <code>claude-sonnet-5</code>). <code>session/set_model</code> accepted <span class="pass">10/10</span>
+        and rejected an unknown model. <strong>The visible T3 picker was not inspected.</strong>
+      </p>
+
+      <h2>4. Install and live mode results</h2>
+      <p>
+        Source changed, so all three modes were reinstalled into
+        <code>releases/2026-12-07T05-11-19-196Z-ce1b52</code> (December 6, 21:11 Pacific). Standalone, the
+        desktop extension, and the browser extension each match 150/150 tracked <code>src/</code> files.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Mode</th><th>Port</th><th>Buffered</th><th>Streaming</th><th>Runner loop</th></tr>
+          <tr><td>Standalone</td><td>11467</td><td class="pass">200 · pass</td><td class="pass">200 · pass</td><td class="pass">exit 0 · 1 ok tool result</td></tr>
+          <tr><td>Desktop</td><td>11447</td><td class="pass">200 · pass (first try)</td><td class="pass">200 · pass</td><td class="pass">exit 0 · 1 ok tool result</td></tr>
+          <tr><td>Browser</td><td>11457</td><td class="skip">not run</td><td class="skip">not run</td><td class="skip">login pending, stopped</td></tr>
+        </table>
+      </div>
+      <p>
+        No request returned HTTP 429. The browser editor was healthy but redirected to <code>/login</code>.
+        Nobody was present to paste the password, so browser mode was stopped without waiting. The password
+        was never printed.
+      </p>
+
+      <h2>5. Checks and first failures</h2>
+      <ul>
+        <li>Before the catalog edit: focused 238/238, full <code>npm test</code> 1,412/1,412, Starlark 128/128.</li>
+        <li><span class="fail">First run after the catalog edit: 4 failures.</span> These were the intended drift guards: both command-builder mirrors still said 64,000, and the P1-07 test pinned the old version. All were fixed, along with the FG-H3 content-hash re-pin.</li>
+        <li>Final: focused 258/258. <code>npm test</code> 1,412/1,412 passed. Lint, <code>check:docs</code>, and <code>format:check</code> passed. Starlark 128/128.</li>
+      </ul>
+
+      <h2>Skipped and limits</h2>
+      <ul>
+        <li>Browser mode live test (login). T3's on-screen picker. Ordinary VS Code on port 11437 (excluded by the task).</li>
+        <li>Fingerprint refresh to 2.1.337: blocked by the <code>stable</code> update channel.</li>
+        <li>T3's provider most likely launches the main checkout's launcher, so it picks up the new catalog only after the merge and a pull.</li>
+      </ul>
+
+      <h2>Your next steps</h2>
+      <div class="callout">
+        <ol>
+          <li>Review and merge the pull request for <code>codex/fingerprint-refresh-2026-12-06</code> on GitHub. Then, in Terminal, from <code>/Users/alanman/Developer/claude-local-bridge-playground</code>, run <code>git pull --ff-only origin main</code>. Success looks like "Fast-forward" followed by the changed files.</li>
+          <li>To verify browser mode: open the <strong>Claude Bridge Lab</strong> launchers and start Browser. Paste the copied password into the login page. Then, from the playground folder, run <code>node scripts/hosting/verify-live.js browser</code>. Success is three passing checks.</li>
+          <li>Decide whether Claude Code should follow <code>latest</code> rather than <code>stable</code>.</li>
+        </ol>
+      </div>
+    </main>
+  </body>
+</html>

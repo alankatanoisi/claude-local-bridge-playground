@@ -346,6 +346,54 @@ function extractObservedSystemBlocks(rawBody) {
   return { billingBlockPresent, agentIdentity };
 }
 
+// Names that route requests through a different provider or proxy. The probe
+// must only ever reach the localhost mock with the dummy OAuth value.
+const CAPTURE_ROUTE_VARIABLES = [
+  'CLAUDE_CODE_USE_BEDROCK',
+  'CLAUDE_CODE_USE_VERTEX',
+  'CLAUDE_CODE_USE_FOUNDRY',
+  'HTTP_PROXY',
+  'HTTPS_PROXY',
+  'ALL_PROXY',
+  'http_proxy',
+  'https_proxy',
+  'all_proxy',
+];
+
+// Build the probe's environment from the caller's environment.
+//
+// Why the CLAUDE* / ANTHROPIC_* scrub exists (found 2026-12-06): when this
+// script runs inside another Claude Code session (a T3 Code scheduled task,
+// a Cursor agent, an Agent SDK host), the parent exports variables such as
+// CLAUDE_CODE_ENTRYPOINT, CLAUDE_AGENT_SDK_VERSION, the parent's session id,
+// and beta toggles. The probe `claude -p` then reports the *parent's*
+// entrypoint in its user agent and a different system identity line, so the
+// "fingerprint" silently depends on who launched the script. Removing every
+// inherited Claude/Anthropic setting makes the capture look like a plain
+// terminal `claude -p`, which is what the fallback manifest describes.
+// ANTHROPIC_* is included because names like ANTHROPIC_CUSTOM_HEADERS or
+// ANTHROPIC_API_KEY could otherwise add headers or a second credential.
+function buildCaptureEnvironment(baseEnvironment, mockPort, configDir) {
+  const childEnvironment = {};
+  for (const [name, value] of Object.entries(baseEnvironment || {})) {
+    if (/^(CLAUDE|ANTHROPIC_)/.test(name)) continue;
+    if (CAPTURE_ROUTE_VARIABLES.includes(name)) continue;
+    childEnvironment[name] = value;
+  }
+  return {
+    ...childEnvironment,
+    // These are the only Claude/Anthropic settings the probe should see.
+    ANTHROPIC_BASE_URL: `http://127.0.0.1:${mockPort}`,
+    ANTHROPIC_AUTH_TOKEN: 'dummy-local-fingerprint-token',
+    CLAUDE_CODE_OAUTH_TOKEN: 'dummy-local-fingerprint-token',
+    CLAUDE_CONFIG_DIR: configDir,
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
+    DISABLE_TELEMETRY: '1',
+    NO_PROXY: '127.0.0.1,localhost',
+    no_proxy: '127.0.0.1,localhost',
+  };
+}
+
 async function captureLocalClaudeFingerprint(options = {}) {
   const claudeBin = options.claudeBin || 'claude';
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-fingerprint-'));
@@ -399,34 +447,7 @@ async function captureLocalClaudeFingerprint(options = {}) {
     });
 
     const address = server.address();
-    const childEnvironment = {
-      ...process.env,
-      ANTHROPIC_BASE_URL: `http://127.0.0.1:${address.port}`,
-      ANTHROPIC_AUTH_TOKEN: 'dummy-local-fingerprint-token',
-      CLAUDE_CODE_OAUTH_TOKEN: 'dummy-local-fingerprint-token',
-      CLAUDE_CONFIG_DIR: configDir,
-      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
-      DISABLE_TELEMETRY: '1',
-      NO_PROXY: '127.0.0.1,localhost',
-      no_proxy: '127.0.0.1,localhost',
-    };
-
-    // Remove alternate auth/provider routes from the child environment. The
-    // dummy OAuth value above is the only credential the probe should see.
-    for (const name of [
-      'ANTHROPIC_API_KEY',
-      'CLAUDE_CODE_USE_BEDROCK',
-      'CLAUDE_CODE_USE_VERTEX',
-      'CLAUDE_CODE_USE_FOUNDRY',
-      'HTTP_PROXY',
-      'HTTPS_PROXY',
-      'ALL_PROXY',
-      'http_proxy',
-      'https_proxy',
-      'all_proxy',
-    ]) {
-      delete childEnvironment[name];
-    }
+    const childEnvironment = buildCaptureEnvironment(process.env, address.port, configDir);
 
     const args = [
       '--safe-mode',
@@ -1163,6 +1184,7 @@ module.exports = {
   SAFE_FALLBACK_BETA_PREFIXES,
   STABLE_CAPTURE_HEADERS,
   acquireRunLock,
+  buildCaptureEnvironment,
   captureLocalClaudeFingerprint,
   compareFingerprints,
   dueDecision,
