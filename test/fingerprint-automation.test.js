@@ -89,9 +89,9 @@ describe('fingerprint automation header containment', () => {
   it('loads the checked-in fallback without request-specific fields', () => {
     const checkedIn = automation.loadFallbackManifest();
     // This pin must move every time the fallback manifest is refreshed.
-    // The 2026-11-30 localhost capture verified 2.1.333. Keeping an explicit
+    // The 2026-12-20 localhost capture verified 2.1.353. Keeping an explicit
     // expected version makes us review this test whenever that identity changes.
-    assert.equal(checkedIn.claudeCodeVersion, '2.1.333');
+    assert.equal(checkedIn.claudeCodeVersion, '2.1.353');
     for (const name of checkedIn.stableHeaders ? Object.keys(checkedIn.stableHeaders) : []) {
       assert.ok(automation.STABLE_CAPTURE_HEADERS.includes(name));
       assert.equal(name.startsWith('authorization'), false);
@@ -406,5 +406,36 @@ describe('fingerprint capture environment', () => {
     const before = { ...parentSession };
     automation.buildCaptureEnvironment(parentSession, 4567, '/tmp/probe-config');
     assert.deepEqual(parentSession, before);
+  });
+});
+
+// Regression (found 2026-12-20): prepare ran `npm test` with the same
+// 30-second timeout and 64 KB output buffer as the quick checks. The real
+// suite takes about two minutes and prints hundreds of kilobytes, so Node
+// killed it within seconds and the "full test suite" validation failed on
+// every run, whatever the tests said. These checks keep the full-suite
+// limits large enough and prove the larger buffer is actually honored.
+describe('fingerprint validation command limits', () => {
+  it('gives the full test suite its own long timeout and large output buffer', async () => {
+    const calls = [];
+    const fakeRun = async (file, args, options = {}) => {
+      calls.push({ file, args, options });
+      return { ok: true, code: 0, stdout: '' };
+    };
+    const results = await automation.runValidations(fakeRun, true);
+    const full = calls.find((call) => call.file === 'npm' && call.args.join(' ') === 'test');
+    assert.ok(full, 'the full test suite must be one of the validation commands');
+    assert.ok(full.options.timeout >= 10 * 60 * 1000, 'full suite needs at least ten minutes');
+    assert.ok(full.options.maxBuffer >= 16 * 1024 * 1024, 'full suite needs at least 16 MB of output room');
+    assert.equal(results.find((result) => result.name === 'full test suite').status, 'pass');
+  });
+
+  it('honors a larger maxBuffer instead of always using the 64 KB default', async () => {
+    // Print 200 KB: more than the default buffer, well inside the raised one.
+    const script = "process.stdout.write('x'.repeat(200 * 1024))";
+    const small = await automation.runFile(process.execPath, ['-e', script]);
+    assert.equal(small.ok, false, 'the default buffer should still reject oversized output');
+    const large = await automation.runFile(process.execPath, ['-e', script], { maxBuffer: 1024 * 1024 });
+    assert.equal(large.ok, true, 'a raised maxBuffer should let the command finish');
   });
 });

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bridge maintenance check — December 20, 2026</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #eef3f8; color: #203446; font: 17px/1.7 system-ui, sans-serif; }
+      main { max-width: 980px; margin: 42px auto; padding: 46px 54px; background: white; border-radius: 24px; box-shadow: 0 18px 65px #243d5512; }
+      .eyebrow { color: #276d66; text-transform: uppercase; letter-spacing: 0.13em; font-size: 12px; font-weight: 750; }
+      h1 { font-size: 36px; line-height: 1.2; letter-spacing: -0.03em; }
+      h2 { font-size: 24px; margin-top: 38px; border-top: 1px solid #dce5ed; padding-top: 24px; }
+      code { background: #f0f4f7; border-radius: 5px; padding: 2px 5px; font-size: 0.85em; }
+      a { color: #186e9b; }
+      .table-wrap { overflow-x: auto; }
+      table { border-collapse: collapse; width: 100%; margin: 16px 0 8px; }
+      th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e3ebf2; }
+      th { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #5b7083; }
+      .pass { color: #1d7a45; font-weight: 650; }
+      .fail { color: #a8321e; font-weight: 650; }
+      .skip { color: #8a6100; font-weight: 650; }
+      .callout { background: #f3f8fc; border-left: 4px solid #186e9b; padding: 14px 18px; border-radius: 10px; }
+      .warn { background: #fff4e0; border-left: 4px solid #c27b00; padding: 14px 18px; border-radius: 10px; }
+      @media (max-width: 640px) { main { margin: 16px; padding: 24px 20px; } h1 { font-size: 28px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">Claude playground · December 20, 2026 · weekly scheduled run</div>
+      <h1>Bridge maintenance check</h1>
+      <p>
+        <strong>The fallback fingerprint moved from Claude Code 2.1.333 to 2.1.353; the model catalog needed no
+        change; standalone and desktop passed every live check; browser mode could not be tested.</strong>
+        The Markdown twin of this page is <a href="bridge-maintenance-2026-12-20.md">bridge-maintenance-2026-12-20.md</a>.
+      </p>
+      <ol>
+        <li><strong>Fingerprint refreshed to 2.1.353.</strong> This Mac's Claude Code now equals npm <code>latest</code>. The only stable-header difference was the version in the user agent. The December 2 and 6 channel blocker went away without any setting change.</li>
+        <li><strong>Model catalog: no drift.</strong> 289 facts compared against official pages fetched today. Ten claims were raised; independent skeptics refuted all ten. The catalog file was not edited.</li>
+        <li><strong>Browser mode not tested.</strong> Its editor waited at the login page with nobody present to paste the local password.</li>
+      </ol>
+
+      <h2>Location and Git scope</h2>
+      <ul>
+        <li>Folder: <code>/Users/alanman/Developer/claude-local-bridge-fingerprint-2026-12-20/claude-local-bridge-playground</code>, a new Git worktree of the playground repository.</li>
+        <li>Branch: <code>codex/fingerprint-refresh-2026-12-20</code>, created from <code>origin/main</code> at <code>4f5c3b6</code>.</li>
+        <li>Managed host running at the start: <strong>none</strong>. All three modes were left stopped.</li>
+        <li>No other worktree, the canonical repository, or the sibling Codex playground was modified.</li>
+      </ul>
+      <div class="warn">
+        <p><strong>Why a new worktree.</strong> The scheduled task started in the main checkout
+        (<code>/Users/alanman/Developer/claude-local-bridge-playground</code>) on <code>main</code>. That folder held another
+        session's uncommitted work: an edited <code>CLAUDE.md</code>, plus untracked <code>docs/codemap/</code>,
+        <code>docs/current-work-thread.md</code> and a December 14 ledger entry. Committing on <code>main</code> was not
+        allowed, and that work was not this run's to move, so the main checkout was left exactly as it was.</p>
+        <p><code>git fetch</code> also printed an error about a stray file named <code>main (1)</code> in that checkout's
+        <code>.git/refs/heads/</code> folder. It looks like a copy a file-sync tool made. <code>git ls-remote</code> confirmed
+        <code>origin/main</code> matched GitHub, so the run continued. The file was not deleted.</p>
+      </div>
+
+      <h2>Fingerprint</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Field</th><th>Saved fallback (Nov 30)</th><th>Local capture (Dec 20)</th><th>npm registry (Dec 20)</th></tr>
+          <tr><td>Claude Code version</td><td>2.1.333</td><td>2.1.353</td><td><code>latest</code>: 2.1.353 / <code>stable</code>: 2.1.352</td></tr>
+          <tr><td>User agent</td><td>claude-cli/2.1.333 (external, sdk-cli)</td><td>claude-cli/2.1.353 (external, sdk-cli)</td><td>—</td></tr>
+          <tr><td>Beta headers</td><td colspan="2"><code>claude-code-20250219,interleaved-thinking-2025-05-14</code> (unchanged)</td><td>—</td></tr>
+          <tr><td>Identity system block</td><td>Agent SDK identity line</td><td>matched</td><td>—</td></tr>
+          <tr><td>Billing system block</td><td><code>null</code> (never persisted)</td><td>present (value not recorded)</td><td>—</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Why the version moved.</strong> <code>~/.local/bin/claude</code> now points into the Claude desktop app's own copy of Claude Code, updated December 19. The <code>autoUpdatesChannel: stable</code> setting is unchanged. The capture ran the real local binary; no version string was substituted and no installer was run.</li>
+        <li>The capture used dummy credentials and a localhost mock. The December 6 environment scrub held: the user agent said <code>sdk-cli</code>, not <code>t3-code</code>.</li>
+        <li><code>src/claude-code-fingerprint-fallback.json</code>: version and user-agent version 2.1.333 → 2.1.353, <code>verifiedAt</code> → 2026-12-20. <code>billingBlock</code> stays <code>null</code>.</li>
+        <li>The seven capability-specific beta flags the comparison ignores were the same seven names as on December 6.</li>
+        <li>Ledger entries (UTC filenames; both December 20 Pacific):
+          <a href="automation-ledger/fingerprint-checks/2026-12-21T02-41-54-302Z-prepare.html">prepare</a> and
+          <a href="automation-ledger/fingerprint-checks/2026-12-21T02-59-19-781Z-check.html">final check</a>. The final check shows no
+          stable-header or release drift. It says "drift detected" only because the billing block is present in the capture and,
+          by design, never saved.</li>
+      </ul>
+
+      <h2>Model catalog check</h2>
+      <p>Official pages fetched as raw Markdown on <strong>December 20, 2026</strong>:
+        <a href="https://platform.claude.com/docs/en/about-claude/models/overview">Models overview</a>,
+        <a href="https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions">Model IDs and versions</a>,
+        <a href="https://platform.claude.com/docs/en/about-claude/models/whats-new-opus-5">What's new in Opus 5</a>,
+        <a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a>,
+        <a href="https://platform.claude.com/docs/en/build-with-claude/effort">Effort</a>,
+        <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Thinking</a>,
+        <a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking">Extended thinking</a>,
+        <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Model deprecations</a>,
+        and 17 per-model pages under <code>https://platform.claude.com/docs/en/models/&lt;id&gt;/overview</code>.
+        No new model identifier appeared.</p>
+      <p>Method (same as December 6): five read-only comparers each checked one dimension. Every claimed discrepancy went to two
+        independent skeptics told to refute it; a claim survived only if both upheld it.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Dimension</th><th>Facts compared</th><th>Claims raised</th><th>Drift kept</th></tr>
+          <tr><td>Pricing</td><td>79</td><td>0</td><td class="pass">0</td></tr>
+          <tr><td>Effort</td><td>53</td><td>0</td><td class="pass">0</td></tr>
+          <tr><td>Thinking</td><td>45</td><td>2</td><td class="pass">0</td></tr>
+          <tr><td>Lifecycle</td><td>76</td><td>8</td><td class="pass">0</td></tr>
+          <tr><td>Per-model specs</td><td>36</td><td>0</td><td class="pass">0</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Refuted, for the record.</strong> Eight lifecycle claims said model pages call Fable 5.1, Fable 5, Opus 5, Sonnet 5, Opus 4.8/4.7, Opus 4.6, Sonnet 4.6 or Haiku 4.5 "Active (legacy)". The deprecations table, the status authority, lists all of them as plain <code>Active</code>; "legacy" means a newer family member exists. Two thinking claims were display-label differences the catalog already records.</li>
+        <li><strong>Hand check.</strong> Context window and max output were re-read by hand for all 17 per-model pages; every one matched. Mythos 5.2, 5.1 and 5 are "verification required" (catalog: limited availability). Mythos Preview and Opus 4.5 are deprecated (Opus 4.5 retires January 22, 2027).</li>
+        <li><strong>Observation, no action.</strong> Haiku 4.5's tentative retirement date, "Not sooner than October 15, 2026", has passed; it remains Active.</li>
+        <li><strong>Not changed:</strong> <code>src/runner/model-catalog.js</code> (version stays <code>2026-12-06-mythos-preview-limits</code>), the default model (<code>claude-sonnet-5</code>), the matcher order, both command builders, and the ACP model list.</li>
+        <li><code>bin/t3-cursor-shim.sh</code>: <code>cliVersion</code> → <code>2026.12.20-bridge-runner-nightly</code>, so T3 refreshes its cached model list.</li>
+      </ul>
+
+      <h2>T3 ACP protocol check</h2>
+      <p>A handshake-only probe against this checkout's <code>bin/t3-bridge-runner.sh</code>. ACP (Agent Client Protocol) is how T3 Code talks to the runner. No prompt was sent, so no host started and no model was called.</p>
+      <ul>
+        <li><code>initialize</code> → <code>bridge-runner-acp</code> <code>1.0.0+2026-12-06-mythos-preview-limits</code>.</li>
+        <li><code>cursor/list_available_models</code> and <code>session/new</code> advertised the same 10 models; current model <code>claude-sonnet-5</code>.</li>
+        <li><code>session/set_model</code> accepted <span class="pass">10/10</span> and rejected an unknown ID.</li>
+        <li><code>t3-cursor-shim.sh about</code> → <code>cliVersion 2026.12.20-bridge-runner-nightly</code>.</li>
+      </ul>
+      <p class="callout"><strong>The visible T3 Code model picker was not inspected.</strong> No provider was disabled, T3 was not restarted, and nothing was clicked in the running task.</p>
+
+      <h2>Install and live mode results</h2>
+      <ul>
+        <li>Before installing, the December 6 release matched this checkout on 149/150 tracked <code>src/</code> files; the only difference was the new fallback.</li>
+        <li>New release: <code>/Users/alanman/Library/Application Support/Claude Bridge Lab/releases/2026-12-21T02-57-06-965Z-e9bd39</code> (December 20, 18:57 Pacific).</li>
+        <li>Parity after install: standalone, desktop extension, and browser extension each match <strong>150/150</strong> tracked <code>src/</code> files; standalone <code>bin/</code> (10/10) and <code>package.json</code> match. All report fingerprint 2.1.353.</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Mode</th><th>Port</th><th>Listener</th><th>Buffered</th><th>Streaming (SSE)</th><th>Runner <code>list_files</code></th></tr>
+          <tr><td>Standalone</td><td>11467</td><td>Owned</td><td class="pass">HTTP 200, pass</td><td class="pass">HTTP 200, pass</td><td class="pass">Exit 0, 1 call, 1 ok</td></tr>
+          <tr><td>Desktop</td><td>11447</td><td>Owned</td><td class="pass">HTTP 200, pass</td><td class="pass">HTTP 200, pass</td><td class="pass">Exit 0, 1 call, 1 ok</td></tr>
+          <tr><td>Browser</td><td>11457</td><td>Not listening (login pending)</td><td class="skip">not run</td><td class="skip">not run</td><td class="skip">not run</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li>Desktop passed on the first try; there was no empty HTTP 500, so no retry was needed. No request returned HTTP 429.</li>
+        <li>Browser: <code>/healthz</code> returned HTTP 200, but <code>/</code> redirected to <code>/login</code>. Nobody was present to paste the password, so browser mode was stopped and the run continued. The password was never printed or typed.</li>
+        <li>About six short live model requests were sent in total.</li>
+      </ul>
+
+      <h2>Checks and first-failure history</h2>
+      <ul>
+        <li><span class="fail">First failure (expected).</span> Inside <code>fingerprint:prepare</code>, validation reported 4 passed and 2 failed. The rerun showed 1 of 50 focused tests failing: <code>fingerprint automation header containment</code>, <code>expected: '2.1.333'</code>, <code>actual: '2.1.353'</code>. That is the explicit version pin, designed to fail after every real refresh. The full-suite failure had the same cause.</li>
+        <li>Fix: the pin moved to 2.1.353. Reruns: focused <span class="pass">50/50</span>, full <span class="pass">1,412/1,412</span>.</li>
+        <li>Focused fingerprint, model, ACP and T3 shim, pricing, and command-builder tests (19 files): <span class="pass">264/264</span>.</li>
+        <li>Final gates: <code>npm test</code> <span class="pass">1,412/1,412</span> (0 skipped, 0 todo); <code>npm run lint</code> <span class="pass">pass</span>; <code>npm run check:docs</code> <span class="pass">pass</span>; <code>npm run format:check</code> <span class="pass">pass</span>; <code>npm run test:starlark</code> <span class="pass">128/128</span>.</li>
+      </ul>
+
+      <h2>Skipped checks and limits</h2>
+      <ul>
+        <li>Browser mode live test: blocked at the editor login.</li>
+        <li>T3 Code's on-screen picker: not inspected (protocol advertisement only). It will show the new <code>cliVersion</code> only after this branch merges and the main checkout pulls it.</li>
+        <li>Ordinary VS Code (<code>VS Code — existing/debug</code>, port 11437): excluded by the task; not touched.</li>
+        <li>No new model identifiers appeared, so no extra per-model live requests were sent.</li>
+      </ul>
+
+      <h2>Next steps for Alan</h2>
+      <ol>
+        <li>Review and merge the pull request from <code>codex/fingerprint-refresh-2026-12-20</code> into playground <code>main</code>. This run was not allowed to merge.</li>
+        <li>The main checkout holds another session's uncommitted work (<code>CLAUDE.md</code> edits, <code>docs/codemap/</code>, <code>docs/current-work-thread.md</code>, and a December 14 ledger entry without an HTML companion). Decide what happens to it before anyone pulls <code>main</code> there.</li>
+        <li>Optional cleanup: the stray <code>.git/refs/heads/main (1)</code> file makes <code>git fetch</code> print an error. Remove it with an agent while you are present, or leave it.</li>
+        <li>To verify browser mode: start it from the <strong>Claude Bridge Lab</strong> launchers, paste the copied password into the login page, then run <code>node scripts/hosting/verify-live.js browser</code> from the playground folder.</li>
+      </ol>
+    </main>
+  </body>
+</html>
