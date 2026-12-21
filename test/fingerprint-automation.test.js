@@ -89,9 +89,9 @@ describe('fingerprint automation header containment', () => {
   it('loads the checked-in fallback without request-specific fields', () => {
     const checkedIn = automation.loadFallbackManifest();
     // This pin must move every time the fallback manifest is refreshed.
-    // The 2026-11-30 localhost capture verified 2.1.333. Keeping an explicit
+    // The 2026-12-20 localhost capture verified 2.1.353. Keeping an explicit
     // expected version makes us review this test whenever that identity changes.
-    assert.equal(checkedIn.claudeCodeVersion, '2.1.333');
+    assert.equal(checkedIn.claudeCodeVersion, '2.1.353');
     for (const name of checkedIn.stableHeaders ? Object.keys(checkedIn.stableHeaders) : []) {
       assert.ok(automation.STABLE_CAPTURE_HEADERS.includes(name));
       assert.equal(name.startsWith('authorization'), false);
