@@ -20,6 +20,7 @@ async function main() {
         if (!allowed.has(key)) throw new Error(`--resume cannot combine with ${key}`);
       const summary = await resumeWorkerRun({
         runDir: args.resume,
+        currentConfig: config,
         mode,
         maxCostUsd: Number(args.maxCostUsd || 0),
         campaignId: args.campaign,

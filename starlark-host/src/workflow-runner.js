@@ -180,13 +180,25 @@ async function runWorkflow({
 }
 
 /** Reopen the same run for either CLI; no collection or replanning on resume. */
-async function resumeWorkerRun({ runDir, mode = 'mock', maxCostUsd = 0, campaignId = null, controller }) {
+async function resumeWorkerRun({
+  runDir,
+  currentConfig = null,
+  mode = 'mock',
+  maxCostUsd = 0,
+  campaignId = null,
+  controller,
+}) {
   runDir = path.resolve(runDir);
   const saved = JSON.parse(fs.readFileSync(path.join(runDir, 'run-context.json'), 'utf8'));
   const context = saved.executionContext;
   if (!context || mode !== context.mode) throw new Error('resume mode must explicitly match the saved run mode');
+  // A live resume may reuse saved workflow descriptors, but executable
+  // authority comes from the host configuration loaded for this invocation.
+  // Exact matching also makes a changed run-context fail before module loading,
+  // budget reopening, or a credential-bearing network request can occur.
+  const liveAuthority = mode === 'live' ? resolveLiveResumeAuthority(saved.config, currentConfig) : null;
   validateRunOptions({
-    config: saved.config,
+    config: liveAuthority ? currentConfig : saved.config,
     mode,
     faultProfile: saved.faultProfile,
     traceLevel: context.traceLevel,
@@ -213,8 +225,8 @@ async function resumeWorkerRun({ runDir, mode = 'mock', maxCostUsd = 0, campaign
   const bridge =
     mode === 'live'
       ? new ClaudeBridge({
-          runnerRepo: saved.config.runnerRepo,
-          bridgeUrl: saved.config.bridgeUrl,
+          runnerRepo: liveAuthority.runnerRepo,
+          bridgeUrl: liveAuthority.bridgeUrl,
           callerToken: process.env.BRIDGE_CALLER_TOKEN,
           budget,
           effort: saved.config.effort,
@@ -239,6 +251,24 @@ async function resumeWorkerRun({ runDir, mode = 'mock', maxCostUsd = 0, campaign
     failures: result.results.filter((item) => !item.ok).length,
     estimatedCostUsd: budget.usedUsd,
     campaignId: budget.campaignId || null,
+  };
+}
+
+function resolveLiveResumeAuthority(savedConfig, currentConfig) {
+  if (!currentConfig) {
+    throw new Error('live resume requires the current host configuration');
+  }
+  for (const field of ['runnerRepo', 'bridgeUrl']) {
+    if (typeof currentConfig[field] !== 'string' || currentConfig[field].length === 0) {
+      throw new Error(`current host configuration is missing ${field}`);
+    }
+    if (savedConfig?.[field] !== currentConfig[field]) {
+      throw new Error(`saved ${field} does not match current host configuration; refusing live resume`);
+    }
+  }
+  return {
+    runnerRepo: currentConfig.runnerRepo,
+    bridgeUrl: currentConfig.bridgeUrl,
   };
 }
 

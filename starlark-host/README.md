@@ -267,8 +267,11 @@ node starlark-host/bin/run-workflow.js --resume "/absolute/path/from/runDir"
 Both `run-workflow.js` and `run-experiment.js` accept `--resume <runDir>` and use
 one shared worker-resume path. The experiment entry point also accepts
 `--plan-source host_json` and `--worker-provider deterministic_analyst` for a
-fresh experiment. Resume preserves the saved configuration; do not combine it
-with fresh-run options such as `--workflow` or `--worker-provider`.
+fresh experiment. Resume preserves saved workflow descriptors, while a live
+resume takes its module root and bridge destination from the host configuration
+loaded for the new invocation. The saved and current values must match exactly.
+Do not combine resume with fresh-run options such as `--workflow` or
+`--worker-provider`.
 
 - A job with `job_succeeded` reuses its saved artifact and never executes again.
 - A job that started without a success or failure receipt executes again. This
@@ -283,9 +286,11 @@ with fresh-run options such as `--workflow` or `--worker-provider`.
 Mock remains the default. A live resume requires explicit `--mode live` and the
 **same** positive `--max-cost-usd` as the original run. It reopens the original
 campaign, refuses a different campaign or ceiling, and refuses to create a fresh
-allowance if the saved campaign ledger is missing. An interrupted HTTP request
-may have incurred provider usage that no response reported; the local ledger
-can account only for received usage, not prove the provider's final bill.
+allowance if the saved campaign ledger is missing. It also refuses a changed
+saved runner repository or bridge URL before loading runner modules or sending a
+request. An interrupted HTTP request may have incurred provider usage that no
+response reported; the local ledger can account only for received usage, not
+prove the provider's final bill.
 
 Common errors: a wrong folder path produces a missing-file error; use the exact
 printed `runDir`. A mode or cap mismatch requires the original run's settings.

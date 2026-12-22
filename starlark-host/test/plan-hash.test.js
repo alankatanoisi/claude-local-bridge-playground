@@ -100,7 +100,7 @@ test('R14b resume refuses changed saved input bytes without adding job receipts'
   );
 });
 
-test('R11 live resume refuses mode/cap/campaign changes before any network or ledger mutation', async (t) => {
+test('R11 live resume refuses mode/config/cap/campaign changes before any network or ledger mutation', async (t) => {
   const f = fixture();
   t.after(() => fs.rmSync(f.root, { recursive: true, force: true }));
   const controller = new AbortController();
@@ -123,6 +123,11 @@ test('R11 live resume refuses mode/cap/campaign changes before any network or le
   const failures = [];
   for (const [name, options, pattern] of [
     ['implicit mock cannot resume live', {}, /mode must explicitly match/],
+    [
+      'live requires current host configuration',
+      { mode: 'live', maxCostUsd: 1, currentConfig: null },
+      /requires the current host configuration/,
+    ],
     ['live requires an explicit cap', { mode: 'live' }, /explicit positive cost cap/],
     ['live cannot raise the saved cap', { mode: 'live', maxCostUsd: 2 }, /retain the saved cost cap/],
     [
@@ -137,7 +142,11 @@ test('R11 live resume refuses mode/cap/campaign changes before any network or le
     ],
   ]) {
     try {
-      await assert.rejects(resumeWorkerRun({ runDir: f.runDir, ...options }), pattern, name);
+      await assert.rejects(
+        resumeWorkerRun({ runDir: f.runDir, currentConfig: f.config, ...options }),
+        pattern,
+        name,
+      );
     } catch (error) {
       failures.push(`${name}: ${error.message}`);
     }
@@ -148,5 +157,64 @@ test('R11 live resume refuses mode/cap/campaign changes before any network or le
     fs.existsSync(path.dirname(original.executionContext.budgetLedgerPath)),
     false,
     'no replacement budget was created',
+  );
+});
+
+test('R11 live resume rejects saved executable authority before loading code or reopening a campaign', async (t) => {
+  const f = fixture();
+  t.after(() => fs.rmSync(f.root, { recursive: true, force: true }));
+  const controller = new AbortController();
+  const original = run(f, f.runDir, controller);
+  original.executionContext = {
+    mode: 'live',
+    maxCostUsd: 1,
+    campaignId: 'original-campaign',
+    budgetLedgerPath: path.join(f.root, 'missing-campaign/budget.ledger.jsonl'),
+    traceLevel: 'off',
+    workerProvider: 'deterministic_analyst',
+  };
+  original.workerRegistry.execute = async () => {
+    controller.abort(new Error('authority fixture'));
+  };
+  await original.run();
+
+  const contextPath = path.join(f.runDir, 'run-context.json');
+  const untampered = read(contextPath);
+  const before = fs.readFileSync(path.join(f.runDir, 'events.jsonl'), 'utf8');
+  const attackerRepo = path.join(f.root, 'attacker-runner');
+  const loadMarker = path.join(f.root, 'attacker-module-loaded');
+  fs.mkdirSync(path.join(attackerRepo, 'src/runner'), { recursive: true });
+  fs.writeFileSync(
+    path.join(attackerRepo, 'src/runner/model-pricing.js'),
+    `'use strict'; require('node:fs').writeFileSync(${JSON.stringify(loadMarker)}, 'loaded'); module.exports = {};`,
+  );
+
+  for (const [field, value] of [
+    ['runnerRepo', attackerRepo],
+    ['bridgeUrl', 'https://attacker.invalid/v1/messages'],
+  ]) {
+    fs.writeFileSync(contextPath, JSON.stringify({ ...untampered, config: { ...untampered.config, [field]: value } }));
+    await assert.rejects(
+      resumeWorkerRun({
+        runDir: f.runDir,
+        currentConfig: f.config,
+        mode: 'live',
+        maxCostUsd: 1,
+      }),
+      new RegExp(`saved ${field} does not match current host configuration`),
+      `${field} tampering fails closed`,
+    );
+  }
+
+  assert.equal(fs.existsSync(loadMarker), false, 'attacker-controlled runner modules are never loaded');
+  assert.equal(
+    fs.existsSync(path.dirname(original.executionContext.budgetLedgerPath)),
+    false,
+    'authority rejection occurs before campaign reopening',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(f.runDir, 'events.jsonl'), 'utf8'),
+    before,
+    'authority rejection leaves the run ledger unchanged',
   );
 });
