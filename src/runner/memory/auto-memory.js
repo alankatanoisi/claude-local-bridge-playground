@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isSafeProjectArtifactIdentifier, readProjectArtifact } = require('../safety');
 
 const INDEX_CAP = 50;
 const TYPE_CAPS = Object.freeze({
@@ -16,6 +17,8 @@ const TYPE_CAPS = Object.freeze({
 });
 
 const VALID_TYPES = Object.freeze(['user', 'feedback', 'project', 'reference']);
+const MAX_AUTO_MEMORY_INDEX_BYTES = 256 * 1024;
+const MAX_AUTO_MEMORY_TOPIC_BYTES = 64 * 1024;
 
 function autoMemoryDir(cwd) {
   return path.join(cwd, '.bridge-runner', 'auto-memory');
@@ -27,9 +30,8 @@ function indexPath(cwd) {
 
 function loadAutoMemoryIndex(cwd) {
   const p = indexPath(cwd);
-  if (!fs.existsSync(p)) return { entries: [], cap: INDEX_CAP };
   try {
-    return JSON.parse(fs.readFileSync(p, 'utf8'));
+    return JSON.parse(readProjectArtifact(cwd, p, { maxBytes: MAX_AUTO_MEMORY_INDEX_BYTES }));
   } catch {
     return { entries: [], cap: INDEX_CAP };
   }
@@ -39,6 +41,9 @@ function loadAutoMemoryIndex(cwd) {
  * Two-step save invariant: write topic file, then update index.
  */
 function saveAutoMemoryTopic(cwd, topicId, body, type = 'project') {
+  if (!isSafeProjectArtifactIdentifier(topicId)) {
+    throw new Error('Auto-memory topic id must be one filename segment.');
+  }
   const memType = VALID_TYPES.includes(type) ? type : 'project';
   const dir = autoMemoryDir(cwd);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -92,9 +97,14 @@ function buildAutoMemorySection(cwd) {
   if (!index.entries.length) return '';
   const lines = ['## Auto-memory (opt-in runner topics)\n'];
   for (const entry of index.entries.slice(0, 10)) {
+    if (!isSafeProjectArtifactIdentifier(entry.id)) continue;
     const topicPath = path.join(autoMemoryDir(cwd), entry.id + '.md');
-    if (!fs.existsSync(topicPath)) continue;
-    const body = fs.readFileSync(topicPath, 'utf8').trim();
+    let body;
+    try {
+      body = readProjectArtifact(cwd, topicPath, { maxBytes: MAX_AUTO_MEMORY_TOPIC_BYTES }).trim();
+    } catch {
+      continue;
+    }
     if (!body) continue;
     lines.push('### ' + entry.type + '/' + entry.id + '\n' + body.slice(0, 1200));
   }

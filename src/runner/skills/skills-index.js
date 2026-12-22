@@ -6,9 +6,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readProjectArtifact } = require('../safety');
 
 const PER_ENTRY_CAP = 280;
 const TOTAL_CAP = 2800;
+const MAX_SKILL_FILE_BYTES = 256 * 1024;
 
 function skillsDirs(cwd) {
   const dirs = [path.join(cwd, '.bridge-runner', 'skills')];
@@ -39,7 +41,7 @@ function buildSkillsIndex(cwd) {
       const filePath = path.join(dir, name);
       let raw;
       try {
-        raw = fs.readFileSync(filePath, 'utf8');
+        raw = readProjectArtifact(cwd, filePath, { maxBytes: MAX_SKILL_FILE_BYTES });
       } catch {
         continue;
       }
@@ -48,7 +50,7 @@ function buildSkillsIndex(cwd) {
       const desc = (meta.description || body.split('\n')[0] || id).slice(0, PER_ENTRY_CAP);
       const line = '- **' + id + '**: ' + desc;
       if (total + line.length > TOTAL_CAP) break;
-      entries.push({ id, filePath, line, description: desc });
+      entries.push({ id, filePath, root: cwd, line, description: desc });
       total += line.length;
     }
   }
@@ -68,10 +70,14 @@ function resolveSkillEntry(cwd, nameOrId) {
 }
 
 function loadSkillBody(entry) {
-  if (!entry || !entry.filePath || !fs.existsSync(entry.filePath)) return null;
-  const raw = fs.readFileSync(entry.filePath, 'utf8');
-  const { body } = parseFrontmatter(raw);
-  return body.trim();
+  if (!entry || !entry.filePath || !entry.root) return null;
+  try {
+    const raw = readProjectArtifact(entry.root, entry.filePath, { maxBytes: MAX_SKILL_FILE_BYTES });
+    const { body } = parseFrontmatter(raw);
+    return body.trim();
+  } catch {
+    return null;
+  }
 }
 
 module.exports = {
