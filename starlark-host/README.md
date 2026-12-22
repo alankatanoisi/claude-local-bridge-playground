@@ -269,7 +269,8 @@ one shared worker-resume path. The experiment entry point also accepts
 `--plan-source host_json` and `--worker-provider deterministic_analyst` for a
 fresh experiment. Resume preserves saved workflow descriptors, while a live
 resume takes its module root and bridge destination from the host configuration
-loaded for the new invocation. The saved and current values must match exactly.
+loaded for the new invocation. For an unfinished run, the saved and current
+values must match exactly.
 Do not combine resume with fresh-run options such as `--workflow` or
 `--worker-provider`.
 
@@ -294,6 +295,9 @@ prove the provider's final bill.
 
 Common errors: a wrong folder path produces a missing-file error; use the exact
 printed `runDir`. A mode or cap mismatch requires the original run's settings.
+A saved `runnerRepo` or `bridgeUrl` mismatch prints both values: if you moved the
+repository folder or changed its configuration, resume from the original setup or
+start a new run; if you did neither, treat the run folder as altered.
 A damaged ledger or changed saved plan/input causes resume to stop before starting
 work; preserve those files for inspection. Resume does not repair or truncate
 ledger history. Use one process per run folder; simultaneous resumes are not a

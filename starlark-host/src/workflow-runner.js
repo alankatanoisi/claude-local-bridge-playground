@@ -192,11 +192,15 @@ async function resumeWorkerRun({
   const saved = JSON.parse(fs.readFileSync(path.join(runDir, 'run-context.json'), 'utf8'));
   const context = saved.executionContext;
   if (!context || mode !== context.mode) throw new Error('resume mode must explicitly match the saved run mode');
-  // A live resume may reuse saved workflow descriptors, but executable
-  // authority comes from the host configuration loaded for this invocation.
-  // Exact matching also makes a changed run-context fail before module loading,
-  // budget reopening, or a credential-bearing network request can occur.
-  const liveAuthority = mode === 'live' ? resolveLiveResumeAuthority(saved.config, currentConfig) : null;
+  const state = JSON.parse(fs.readFileSync(path.join(runDir, 'state.json'), 'utf8'));
+  const completed = state.phase === 'completed';
+  // Two saved fields could redirect a live resume: runnerRepo (code we load)
+  // and bridgeUrl (where prompts and the caller token go). Both must equal the
+  // host configuration loaded for this invocation, checked before any module
+  // loading, budget reopening, or network request. ONLY those two are compared;
+  // other saved fields, such as the campaign ledger path, are still trusted.
+  // A completed run uses neither, so a repo that has since moved is no obstacle.
+  const liveAuthority = mode === 'live' && !completed ? resolveLiveResumeAuthority(saved.config, currentConfig) : null;
   validateRunOptions({
     config: liveAuthority ? currentConfig : saved.config,
     mode,
@@ -207,9 +211,8 @@ async function resumeWorkerRun({
   if (mode === 'live' && (maxCostUsd !== context.maxCostUsd || (campaignId && campaignId !== context.campaignId))) {
     throw new Error('live resume must retain the saved cost cap and campaign');
   }
-  const state = JSON.parse(fs.readFileSync(path.join(runDir, 'state.json'), 'utf8'));
   // A completed run is a read-only no-op, including no new budget calls.
-  if (state.phase === 'completed') return { runDir, phase: state.phase, resumed: false };
+  if (completed) return { runDir, phase: state.phase, resumed: false };
   if (mode === 'live' && (!context.budgetLedgerPath || !fs.existsSync(context.budgetLedgerPath))) {
     throw new Error('saved campaign ledger is missing; refusing to create a fresh allowance on resume');
   }
@@ -263,7 +266,14 @@ function resolveLiveResumeAuthority(savedConfig, currentConfig) {
       throw new Error(`current host configuration is missing ${field}`);
     }
     if (savedConfig?.[field] !== currentConfig[field]) {
-      throw new Error(`saved ${field} does not match current host configuration; refusing live resume`);
+      // The saved value is untrusted text about to be printed to a terminal, so
+      // JSON.stringify quotes it and escapes newlines and ESC (the character
+      // that starts terminal color/cursor commands).
+      throw new Error(
+        `saved ${field} does not match current host configuration; refusing live resume ` +
+          `(saved: ${JSON.stringify(savedConfig?.[field])}, current: ${JSON.stringify(currentConfig[field])}). ` +
+          'If you moved the repository or changed its configuration, resume from the original setup or start a new run.',
+      );
     }
   }
   return {
