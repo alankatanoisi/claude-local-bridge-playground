@@ -24,8 +24,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isSafeProjectArtifactIdentifier, readProjectArtifact } = require('../safety');
 
 const BUILTIN_DIR = __dirname; // src/runner/prompts
+const MAX_PROMPT_FILE_BYTES = 256 * 1024;
 
 function userHome() {
   return process.env.HOME || process.env.USERPROFILE || '';
@@ -35,17 +37,15 @@ function userHome() {
 // directory is handled separately so its provenance can be labelled distinctly.
 function promptFileDirs(cwd) {
   const dirs = [];
-  if (cwd) dirs.push({ dir: path.join(cwd, '.bridge-runner', 'prompts'), scope: 'project' });
+  if (cwd) dirs.push({ dir: path.join(cwd, '.bridge-runner', 'prompts'), root: cwd, scope: 'project' });
   const home = userHome();
-  if (home) dirs.push({ dir: path.join(home, '.bridge-runner', 'prompts'), scope: 'global' });
+  if (home) dirs.push({ dir: path.join(home, '.bridge-runner', 'prompts'), root: home, scope: 'global' });
   return dirs;
 }
 
-function readIfFile(filePath) {
+function readIfFile(filePath, root) {
   try {
-    const stat = fs.statSync(filePath);
-    if (!stat.isFile()) return null;
-    return fs.readFileSync(filePath, 'utf8');
+    return readProjectArtifact(root, filePath, { maxBytes: MAX_PROMPT_FILE_BYTES });
   } catch {
     return null;
   }
@@ -129,7 +129,8 @@ function builtinPath(name) {
 
 /** Load a built-in prompt by name, ignoring project/global overrides. */
 function loadBuiltin(name) {
-  const text = readIfFile(builtinPath(name));
+  if (!isSafeProjectArtifactIdentifier(name)) return null;
+  const text = readIfFile(builtinPath(name), BUILTIN_DIR);
   if (text === null) return null;
   return compilePrompt(name, text, { source: 'builtin:' + name, scope: 'builtin' });
 }
@@ -155,15 +156,15 @@ function listBuiltinNames() {
  */
 function loadPrompt(cwd, name) {
   const key = String(name || '').trim();
-  if (!key) return null;
+  if (!isSafeProjectArtifactIdentifier(key)) return null;
 
-  for (const { dir, scope } of promptFileDirs(cwd)) {
+  for (const { dir, root, scope } of promptFileDirs(cwd)) {
     const filePath = path.join(dir, key + '.md');
-    const text = readIfFile(filePath);
+    const text = readIfFile(filePath, root);
     if (text !== null) return compilePrompt(key, text, { source: filePath, scope });
   }
 
-  const builtinText = readIfFile(builtinPath(key));
+  const builtinText = readIfFile(builtinPath(key), BUILTIN_DIR);
   if (builtinText !== null) {
     return compilePrompt(key, builtinText, { source: 'builtin:' + key, scope: 'builtin' });
   }
@@ -174,8 +175,14 @@ function loadPrompt(cwd, name) {
  * Load a prompt from an explicit file path (used by --prompt-template <path>).
  */
 function loadPromptFromPath(cwd, filePath) {
-  const abs = path.isAbsolute(filePath) ? filePath : path.resolve(cwd || process.cwd(), filePath);
-  const text = readIfFile(abs);
+  const base = path.resolve(cwd || process.cwd());
+  const abs = path.isAbsolute(filePath) ? path.resolve(filePath) : path.resolve(base, filePath);
+  const relative = path.relative(base, abs);
+  const root =
+    relative === '' || (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative))
+      ? base
+      : path.dirname(abs);
+  const text = readIfFile(abs, root);
   if (text === null) return null;
   const name = path.basename(abs, path.extname(abs));
   return compilePrompt(name, text, { source: abs, scope: 'path' });
@@ -188,7 +195,7 @@ function loadPromptFromPath(cwd, filePath) {
 function listPrompts(cwd) {
   const seen = new Map();
 
-  for (const { dir, scope } of promptFileDirs(cwd)) {
+  for (const { dir, root, scope } of promptFileDirs(cwd)) {
     let entries;
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -199,7 +206,7 @@ function listPrompts(cwd) {
       if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
       const name = entry.name.slice(0, -3);
       if (seen.has(name)) continue; // earlier (higher-precedence) layer wins
-      const text = readIfFile(path.join(dir, entry.name));
+      const text = readIfFile(path.join(dir, entry.name), root);
       if (text === null) continue;
       try {
         seen.set(name, compilePrompt(name, text, { source: path.join(dir, entry.name), scope }));
@@ -211,7 +218,7 @@ function listPrompts(cwd) {
 
   for (const name of listBuiltinNames()) {
     if (seen.has(name)) continue;
-    const text = readIfFile(builtinPath(name));
+    const text = readIfFile(builtinPath(name), BUILTIN_DIR);
     if (text === null) continue;
     try {
       seen.set(name, compilePrompt(name, text, { source: 'builtin:' + name, scope: 'builtin' }));
@@ -331,19 +338,22 @@ function validatePrompts(cwd, name) {
 
 // Helpers for validate(): load while capturing parse errors instead of throwing.
 function loadPromptOrError(cwd, name) {
-  for (const { dir, scope } of promptFileDirs(cwd)) {
+  if (!isSafeProjectArtifactIdentifier(name)) {
+    return { name, source: '(invalid)', parseError: 'prompt name is not a valid file identifier' };
+  }
+  for (const { dir, root, scope } of promptFileDirs(cwd)) {
     const filePath = path.join(dir, name + '.md');
-    const text = readIfFile(filePath);
+    const text = readIfFile(filePath, root);
     if (text !== null) return safeCompile(name, text, filePath, scope);
   }
-  const builtinText = readIfFile(builtinPath(name));
+  const builtinText = readIfFile(builtinPath(name), BUILTIN_DIR);
   if (builtinText !== null) return safeCompile(name, builtinText, 'builtin:' + name, 'builtin');
   return { name, source: '(not found)', parseError: 'prompt not found' };
 }
 
 function listPromptsRaw(cwd) {
   const seen = new Map();
-  for (const { dir, scope } of promptFileDirs(cwd)) {
+  for (const { dir, root, scope } of promptFileDirs(cwd)) {
     let entries;
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -354,13 +364,13 @@ function listPromptsRaw(cwd) {
       if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
       const n = entry.name.slice(0, -3);
       if (seen.has(n)) continue;
-      const text = readIfFile(path.join(dir, entry.name));
+      const text = readIfFile(path.join(dir, entry.name), root);
       if (text !== null) seen.set(n, safeCompile(n, text, path.join(dir, entry.name), scope));
     }
   }
   for (const n of listBuiltinNames()) {
     if (seen.has(n)) continue;
-    const text = readIfFile(builtinPath(n));
+    const text = readIfFile(builtinPath(n), BUILTIN_DIR);
     if (text !== null) seen.set(n, safeCompile(n, text, 'builtin:' + n, 'builtin'));
   }
   return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));

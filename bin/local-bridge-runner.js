@@ -823,15 +823,26 @@ function readIncludedFiles(cwd, includeFiles) {
     if (safety.isPathBlockedByDenyMatrix(target)) {
       throw new Error('--include-file is blocked by safety rules: ' + inputPath);
     }
-    const stat = fs.statSync(target);
-    if (!stat.isFile()) {
-      throw new Error('--include-file is not a file: ' + inputPath);
+    let content;
+    try {
+      content = safety.readProjectArtifact(cwdCheck.realpath, target, { maxBytes: 50 * 1024 });
+    } catch (error) {
+      if (error.code === 'PROJECT_ARTIFACT_TOO_LARGE') {
+        throw new Error('--include-file is too large: ' + inputPath + ' (max 51200 bytes)');
+      }
+      if (error.code === 'PROJECT_ARTIFACT_NOT_FILE') {
+        throw new Error('--include-file is not a file: ' + inputPath);
+      }
+      if (
+        error.code === 'PROJECT_ARTIFACT_SYMLINK' ||
+        error.code === 'PROJECT_ARTIFACT_PROTECTED' ||
+        error.code === 'PROJECT_ARTIFACT_CHANGED'
+      ) {
+        throw new Error('--include-file is blocked by safety rules: ' + inputPath);
+      }
+      throw error;
     }
-    if (stat.size > 50 * 1024) {
-      throw new Error('--include-file is too large: ' + inputPath + ' (' + stat.size + ' bytes, max 51200)');
-    }
-    const content = safety.scrubSecrets(fs.readFileSync(target, 'utf8'));
-    sections.push('Included file: ' + inputPath + '\n---\n' + content);
+    sections.push('Included file: ' + inputPath + '\n---\n' + safety.scrubSecrets(content));
   }
   return sections.join('\n\n');
 }
