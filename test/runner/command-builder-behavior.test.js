@@ -12,9 +12,50 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 
+const fs = require('node:fs');
+const path = require('node:path');
+
 const { createHarness } = require('./helpers/command-builder-harness');
+const { catalogEntryForModel } = require('../../src/runner/model-catalog');
 
 describe('command-builder behavior', () => {
+  // Added 2026-12-23 with Opus 5.6 and Sonnet 5.6. The V2 builder already had a
+  // catalog-agreement test; this page did not, so a missing or misordered rule
+  // could let a new id silently inherit an older family's controls (for
+  // example "claude-opus-5-6" falling through to the "claude-opus-5" rule,
+  // which wrongly allows --thinking off).
+  it('uses the runtime catalog rules for every model either picker offers', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../../docs/command-builder.html'), 'utf8');
+    const offered = new Set();
+    for (const pickerId of ['model', 'coordinatorModel']) {
+      const select = html.match(new RegExp('<select id="' + pickerId + '">([\\s\\S]*?)</select>'));
+      assert.ok(select, pickerId + ' picker exists');
+      for (const option of select[1].matchAll(/<option value="([^"]+)"/g)) offered.add(option[1]);
+    }
+    assert.ok(
+      offered.has('claude-opus-5-6') && offered.has('claude-sonnet-5-6'),
+      'the December 2026 models are offered',
+    );
+
+    const page = createHarness();
+    const kind = (thinking) => ({ 'manual-only': 'manual', 'manual-or-none': 'manual' })[thinking] || thinking;
+    for (const id of offered) {
+      const rule = JSON.parse(page.evaluate('JSON.stringify(modelRulesFor(' + JSON.stringify(id) + '))'));
+      const entry = catalogEntryForModel(id);
+      assert.ok(rule, id + ' has a page rule');
+      assert.ok(entry, id + ' is known to the runtime catalog');
+      assert.equal(rule.thinking, kind(entry.thinking), id + ' thinking');
+      assert.deepEqual(rule.effort, entry.effortLevels ? [...entry.effortLevels] : null, id + ' effort');
+      assert.deepEqual(
+        rule.offEffort || null,
+        entry.thinkingOffEffortLevels ? [...entry.thinkingOffEffortLevels] : null,
+        id + ' offEffort',
+      );
+      assert.equal(rule.sampling, entry.sampling, id + ' sampling');
+      assert.equal(rule.maxOutput, entry.maxOutputTokens, id + ' maxOutput');
+    }
+  });
+
   it('reacts to the LSP checkbox and copies exactly the visible raw command', async () => {
     const page = createHarness();
     const prompt = page.elements.get('prompt');

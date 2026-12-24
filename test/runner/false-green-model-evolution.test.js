@@ -122,6 +122,9 @@ describe('FG-H catalog reachability (the shadowed-entry trap)', () => {
       'claude-opus-5-5': 'Claude Opus 5.5',
       'claude-opus-5-5-20260922': 'Claude Opus 5.5',
       'claude-opus-5-20260401': 'Claude Opus 5',
+      // Dedicated entries added 2026-12-23 for the 2026-12-21 releases.
+      'claude-opus-5-6': 'Claude Opus 5.6',
+      'claude-sonnet-5-6': 'Claude Sonnet 5.6',
     };
     const actual = {};
     for (const id of Object.keys(probes)) {
@@ -164,9 +167,9 @@ describe('FG-H catalog bookkeeping', () => {
   // staleness report would be a lie. Pinning (fingerprint, version) as a PAIR
   // makes editing the data without re-dating it a hard failure.
   it('FG-H3: changing catalog facts requires bumping CATALOG_VERSION', () => {
-    // Re-pinned 2026-12-06: Mythos Preview context 200K->1M and output 64K->128K (official pages).
-    const PINNED_FINGERPRINT = 'c4b4b3d74e7b1ca0';
-    const PINNED_VERSION = '2026-12-06-mythos-preview-limits';
+    // Re-pinned 2026-12-23: added Claude Opus 5.6 and Sonnet 5.6 entries (official pages).
+    const PINNED_FINGERPRINT = '60a06e6ba94fb4e8';
+    const PINNED_VERSION = '2026-12-23-opus-sonnet-5-6';
 
     if (catalogFingerprint() !== PINNED_FINGERPRINT) {
       assert.notEqual(
@@ -265,8 +268,8 @@ describe('FG-H default-model and honesty contracts', () => {
   // FG-H9: FG-D11 proves an unknown model is not reported as catalog-priced.
   // It does NOT distinguish the two *kinds* of estimate, and that distinction
   // is what a new model release actually breaks. A brand-new `claude-opus-99`
-  // falls into the FAMILY fallback (the newest known Opus rates — Opus 5.5
-  // since 2026-09-26 — flagged as a guess), while a genuinely unknown id falls
+  // falls into the FAMILY fallback (the newest known Opus rates — Opus 5.6
+  // since 2026-12-23 — flagged as a guess), while a genuinely unknown id falls
   // to the GENERIC default. Collapsing the two — or letting the family fallback
   // borrow the sibling's label — would present an inferred price with a real
   // model's name attached to it.
@@ -284,9 +287,12 @@ describe('FG-H default-model and honesty contracts', () => {
     );
     assert.deepEqual(
       family.rates,
-      pricing.resolveRates('claude-opus-5-5'),
+      pricing.resolveRates('claude-opus-5-6'),
       'family fallback must use the canonical (newest Opus) rates',
     );
+    // Opus 5.6 and 5.5 share a price, so the rates alone cannot tell which one
+    // is canonical; the label can.
+    assert.equal(family.label, 'Claude Opus 5.6', 'family fallback names the newest Opus as its basis');
     assert.notEqual(family.rates, generic.rates, 'family and generic tiers must not collapse into one');
 
     // Both tiers must still carry the catalog version so staleness is reportable.
