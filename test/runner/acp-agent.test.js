@@ -607,8 +607,15 @@ describe('acp agent over the real runner', () => {
     const catalogue = await client.request('cursor/list_available_models', {});
     // Check the actual new identifiers, not just the list's length: ten stale
     // entries would still be ten entries, but would leave T3's picker broken.
-    assert.equal(catalogue.models.length, 10);
-    for (const id of ['claude-fable-5-2', 'claude-mythos-5-2', 'claude-sonnet-5-5', 'claude-haiku-5-5']) {
+    assert.equal(catalogue.models.length, 12);
+    for (const id of [
+      'claude-opus-5-6',
+      'claude-sonnet-5-6',
+      'claude-fable-5-2',
+      'claude-mythos-5-2',
+      'claude-sonnet-5-5',
+      'claude-haiku-5-5',
+    ]) {
       assert.ok(
         catalogue.models.some((model) => model.value === id),
         id + ' is advertised to T3',

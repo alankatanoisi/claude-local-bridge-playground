@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bridge maintenance check — December 23, 2026</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #eef3f8; color: #203446; font: 17px/1.7 system-ui, sans-serif; }
+      main { max-width: 980px; margin: 42px auto; padding: 46px 54px; background: white; border-radius: 24px; box-shadow: 0 18px 65px #243d5512; }
+      .eyebrow { color: #276d66; text-transform: uppercase; letter-spacing: 0.13em; font-size: 12px; font-weight: 750; }
+      .twin { color: #5b7083; font-size: 15px; }
+      h1 { font-size: 36px; line-height: 1.2; letter-spacing: -0.03em; }
+      h2 { font-size: 24px; margin-top: 38px; border-top: 1px solid #dce5ed; padding-top: 24px; }
+      h3 { font-size: 19px; margin-top: 28px; }
+      code { background: #f0f4f7; border-radius: 5px; padding: 2px 5px; font-size: 0.85em; overflow-wrap: anywhere; }
+      a { color: #186e9b; }
+      .tw { overflow-x: auto; }
+      table { border-collapse: collapse; width: 100%; margin: 16px 0 8px; }
+      th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e3ebf2; }
+      th { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #5b7083; }
+      @media (max-width: 640px) { main { margin: 0; padding: 24px 18px; border-radius: 0; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">Claude playground · December 23, 2026 (Pacific)</div>
+      <h1>Bridge maintenance check — December 23, 2026</h1>
+      <p class="twin">Markdown twin: <a href="bridge-maintenance-2026-12-23.md">bridge-maintenance-2026-12-23.md</a></p>
+      <p>Weekly scheduled run on the 2024 MacBook Air, started at 21:00 Pacific. <strong>Outcome: one real catalog change, two blocked areas.</strong></p>
+      <ol>
+      <li><strong>New models added.</strong> Anthropic released <strong>Claude Opus 5.6</strong> (<code>claude-opus-5-6</code>) and <strong>Claude Sonnet 5.6</strong> (<code>claude-sonnet-5-6</code>) on December 21, 2026, one day after the last catalog check. The runner did not know them: both IDs fell into the older <em>Opus 5</em> and <em>Sonnet 5</em> rules. That priced Opus 5.6 at $5/$25 instead of $4/$20, still labeled as a published price, and allowed <code>--thinking off</code>, which Anthropic rejects on both models. The catalog, the T3 ACP (Agent Client Protocol) model list, both command builders, and the quickstart are updated, with tests.</li>
+      <li><strong>Fingerprint: not refreshed (blocked).</strong> Local Claude Code is 2.1.355 and npm <code>latest</code> is 2.1.358. This copy of Claude Code updates only with the Claude desktop app, so <code>claude update</code> declined. The capture could not run anyway: this session's sandbox blocks all localhost networking. No header value was guessed.</li>
+      <li><strong>Install and live mode tests: not run (blocked).</strong> The same localhost block stopped the bridge controller's lock, so nothing was installed and no model request was sent. No managed host was running before or after.</li>
+      </ol>
+      <h2>Location and Git scope</h2>
+      <ul>
+      <li>The scheduled task opened in the main checkout (<code>/Users/alanman/Developer/claude-local-bridge-playground</code>) on <code>main</code>, not in a T3 worktree. That checkout still holds another session's uncommitted work (an edited <code>CLAUDE.md</code>, untracked <code>docs/codemap/</code>, <code>docs/current-work-thread.md</code>, <code>tstack/</code>, and a December 14 ledger entry). It was left exactly as it was. Its local <code>main</code> (<code>8f09860</code>) is two commits behind <code>origin/main</code>; it was not fast-forwarded.</li>
+      <li>To work without touching that checkout, this run created its own worktree, <code>/Users/alanman/Developer/claude-local-bridge-playground/.claude/worktrees/fingerprint-refresh-2026-12-23</code>, and the dated branch <code>codex/fingerprint-refresh-2026-12-23</code> from <code>origin/main</code> (<code>4f5c3b6</code>).</li>
+      <li><code>git fetch</code> again failed with <code>bad object refs/heads/main (1)</code>. A stray file named <code>main (1)</code> in the main checkout's <code>.git/refs/heads/</code> folder causes it; it points to an old commit (<code>8ef529f</code>). <code>git ls-remote</code> confirmed remote <code>main</code> is <code>4f5c3b6</code>, the same as the local <code>origin/main</code>, so nothing was missed. The file was not touched.</li>
+      <li><strong>Pull request #38 is still open.</strong> It carries the December 20 work: fallback fingerprint 2.1.353, a fix to <code>fingerprint:prepare</code>'s full-suite timeout, and <code>cliVersion</code> <code>2026.12.20</code>. This branch starts from <code>origin/main</code>, as the task requires, so it does not contain #38. The two overlap on a single line: the <code>cliVersion</code> in <code>bin/t3-cursor-shim.sh</code>. Whichever merges second needs that one line resolved; keep the newer <code>2026.12.23</code> value.</li>
+      <li>The worktree has no <code>node_modules</code>. A temporary, Git-ignored symlink to the main checkout's copy was used so every gate ran the project's pinned ESLint and Prettier.</li>
+      </ul>
+      <h2>What blocked this run: the session sandbox</h2>
+      <p>This scheduled run's commands ran inside a macOS sandbox with <strong>local networking turned off</strong>. Both listening and connecting on <code>127.0.0.1</code> returned <code>EPERM</code> ("operation not permitted"). Every step that needs localhost was therefore blocked:</p>
+      <div class="tw"><table>
+      <tr><th>Step</th><th>What happened</th></tr>
+      <tr><td>Fingerprint capture (localhost mock)</td><td><code>listen EPERM 127.0.0.1</code>; drift recorded as "unknown"</td></tr>
+      <tr><td>Controller lock (install, start, stop)</td><td><code>Could not acquire the bridge controller lock on port 18081</code></td></tr>
+      <tr><td>Live mode tests (<code>verify-live.js</code>)</td><td>Not attempted: no host could be started</td></tr>
+      <tr><td>43 of <code>npm test</code>'s tests and 9 Starlark tests</td><td>Failed or were cancelled the same way before and after this change</td></tr>
+      </table></div>
+      <p>Two more sandbox limits needed workarounds that change no project behavior:</p>
+      <ul>
+      <li>Writes to <code>~/.bridge-runner</code> are blocked, so the fingerprint script's private reports went to a temporary home folder outside Git (the first <code>prepare</code> attempt failed on this before checking anything).</li>
+      <li>Go's build cache in <code>~/Library/Caches/go-build</code> is blocked, so the Starlark suite used a temporary <code>GOCACHE</code>.</li>
+      </ul>
+      <p><strong>To allow these steps in future scheduled runs</strong>, Alan can set <code>sandbox.network.allowLocalBinding: true</code> in his Claude Code settings. This run did not change any settings.</p>
+      <h2>Fingerprint</h2>
+      <ul>
+      <li><code>claude --version</code>: 2.1.355. npm dist-tags: <code>latest</code> 2.1.358, <code>next</code> 2.1.358, <code>stable</code> 2.1.352.</li>
+      <li><code>claude update</code> printed: "This copy of Claude Code updates with the Claude app. Open the app to get the latest version." The <code>claude</code> command is a link into the Claude desktop app's bundle, so updating means updating the Claude app.</li>
+      <li>Fallback on <code>origin/main</code>: 2.1.333. Pull request #38 carries 2.1.353.</li>
+      <li>No fingerprint file, header value, or version test was changed.</li>
+      <li>Ledger entries (UTC filenames; both are December 23 Pacific), each with an HTML companion:</li>
+      <ul><li><code>docs/automation-ledger/fingerprint-checks/2026-12-24T05-03-02-903Z-prepare.md</code> (action: skipped; capture incomplete)</li></ul>
+      <ul><li><code>docs/automation-ledger/fingerprint-checks/2026-12-24T05-17-59-476Z-check.md</code> (final check; action: none)</li></ul>
+      </ul>
+      <h2>Model catalog check</h2>
+      <p>Official pages were fetched as raw Markdown on <strong>December 23, 2026</strong> (Pacific) by five read-only comparers, one per dimension. A separate skeptic per dimension re-fetched every cited page and tried to refute each claim. <strong>Every claim was upheld.</strong></p>
+      <div class="tw"><table>
+      <tr><th>Dimension</th><th>Pages loaded</th><th>Facts compared</th><th>Claims</th><th>Upheld</th></tr>
+      <tr><td>Pricing</td><td>32 of 32</td><td>118</td><td>6</td><td>6</td></tr>
+      <tr><td>Effort</td><td>15 of 15</td><td>31</td><td>9</td><td>9</td></tr>
+      <tr><td>Thinking</td><td>31 of 31</td><td>48</td><td>5</td><td>5</td></tr>
+      <tr><td>Lifecycle and IDs</td><td>16 of 16</td><td>48</td><td>9</td><td>9</td></tr>
+      <tr><td>Per-model specs</td><td>29 of 30</td><td>130</td><td>9</td><td>9</td></tr>
+      </table></div>
+      <ul>
+      <li>49 distinct official URLs loaded. One did not: <code>/docs/en/models/mythos-preview/overview</code> (Mythos Preview has no per-model page). Its facts were checked on the pricing and thinking pages instead.</li>
+      <li>The claims overlap heavily across dimensions. They reduce to: two new model IDs, five out-of-date catalog notes, and one changed label.</li>
+      <li>Sources: <a href="https://platform.claude.com/docs/en/models/opus-5-6/overview">Opus 5.6</a>, <a href="https://platform.claude.com/docs/en/models/sonnet-5-6/overview">Sonnet 5.6</a>, <a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/effort">Effort</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration">Thinking configuration</a>, <a href="https://platform.claude.com/docs/en/about-claude/models/overview">Models overview</a>, <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Model deprecations</a>, the Opus 5.5 and Sonnet 5.5 pages, and Anthropic's December 21 launch announcement.</li>
+      </ul>
+      <h3>Verified facts for the new models</h3>
+      <div class="tw"><table>
+      <tr><th></th><th>Claude Opus 5.6</th><th>Claude Sonnet 5.6</th></tr>
+      <tr><td>API ID</td><td><code>claude-opus-5-6</code> (dateless pinned snapshot)</td><td><code>claude-sonnet-5-6</code></td></tr>
+      <tr><td>Released / status</td><td>December 21, 2026; Active (latest)</td><td>December 21, 2026; Active (latest)</td></tr>
+      <tr><td>Retirement</td><td>Not sooner than December 21, 2027</td><td>Not sooner than December 21, 2027</td></tr>
+      <tr><td>Context / max output</td><td>1M / 128K</td><td>1M / 128K</td></tr>
+      <tr><td>Thinking</td><td>Adaptive, always on; <code>disabled</code> and <code>enabled</code> return 400</td><td>Adaptive, always on; <code>disabled</code> and <code>between_tools</code> return 400</td></tr>
+      <tr><td>Effort</td><td>All five levels; default <code>medium</code></td><td>All five levels; default <code>medium</code> (Sonnet 5.5 defaults to <code>high</code>)</td></tr>
+      <tr><td>Price per million tokens</td><td>$4 in / $20 out; cache read $0.20; 1-hour cache write $8</td><td>$2 in / $10 out; cache read $0.10; 1-hour cache write $4</td></tr>
+      <tr><td>Special condition</td><td>A "Covered Model" (like every Fable and Mythos 5.x model): requires 30-day data retention unless the organization qualifies for zero data retention; otherwise the API returns 400</td><td>None stated</td></tr>
+      </table></div>
+      <p>Opus 5.5 and Sonnet 5.5 are now labeled <strong>Legacy</strong> ("Active (legacy)") on their own model pages. The deprecations page still lists both as plain Active, with retirement not sooner than September 2027. The catalog keeps them as <code>active</code>, following its existing convention for Opus/Sonnet 4.6. The pickers do not add "legacy" tags: Sonnet 5 (the runner default) and Opus 5 are also Active (legacy), and tagging only some models would mislead.</p>
+      <p>The 30-day data-retention rule is not unique to Opus 5.6. The <a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention">API and data retention</a> page names these "Covered Models": Fable 5.2, 5.1, and 5; Mythos 5.2, 5.1, and 5; and Opus 5.6.</p>
+      <h3>Changes made</h3>
+      <ul>
+      <li><code>src/runner/model-catalog.js</code>: version <code>2026-12-23-opus-sonnet-5-6</code>. New entries for Opus 5.6 and Sonnet 5.6 at the top of the list, above the broad <code>claude-opus-5</code> and <code>claude-sonnet-5</code> matchers. New provenance records, including the data-retention page. Updated notes (lineup, pricing, effort, thinking, deprecations, the Opus 4.5 replacement). Price-estimate fallbacks for unknown Opus/Sonnet IDs now use the 5.6 releases (same rates as 5.5).</li>
+      <li><code>src/runner/acp/agent.js</code>: the T3 picker list grows from 10 to 12. The default <code>claude-sonnet-5</code> stays first.</li>
+      <li><code>docs/command-builder.html</code> and <code>docs/command-builder-v2.html</code>: new options and rules. Opus 5.6 is "latest Opus" and Sonnet 5.6 "latest Sonnet", both with "effort defaults to medium". Opus 5.5 lost its "latest Opus" label.</li>
+      <li><code>docs/runner-quickstart.html</code>: the "newest Opus" advice and example now use <code>claude-opus-5-6</code>. The old text also called Fable 5.1 "the most capable"; it now names Fable 5.2 as the newest Fable model, and says the 30-day retention rule applies to Opus 5.6 and every Fable and Mythos 5.x model.</li>
+      <li><code>bin/t3-cursor-shim.sh</code>: <code>cliVersion</code> <code>2026.12.23-bridge-runner-nightly</code>, so T3 refreshes its cached model list.</li>
+      <li><strong>Not changed:</strong> the default model (<code>claude-sonnet-5</code>), the fingerprint, and every existing price.</li>
+      </ul>
+      <h2>Tests added, and their first failures</h2>
+      <ul>
+      <li><code>test/runner/p1-07-model-catalog.test.js</code>: a new test for both 5.6 entries (limits, effort, always-on thinking, sampling, prices, <code>--thinking off</code> rejected, older family members unchanged, fallback labels), plus the version pin.</li>
+      <li><code>test/runner/false-green-model-evolution.test.js</code>: point-release probes for both IDs; the FG-H3 catalog fingerprint re-pinned to <code>60a06e6ba94fb4e8</code> with the new version; FG-H9 now checks that the Opus price estimate names Opus 5.6 as its basis. The rates alone cannot show this, because Opus 5.6 and 5.5 cost the same.</li>
+      <li><code>test/runner/acp-agent.test.js</code>: 12 advertised models; selecting each new ID reaches the runner unchanged.</li>
+      <li><code>test/runner/command-builder-behavior.test.js</code>: <strong>new guard.</strong> Every model either picker in <code>docs/command-builder.html</code> offers must use the same rules as the runtime catalog. The V2 builder already had this check; this page did not.</li>
+      </ul>
+      <p>First failures, kept visible:</p>
+      <ol>
+      <li><strong>Red before the change, for the right reasons:</strong> "expected 'Claude Opus 5.6', actual 'Claude Opus 5'", "expected 12, actual 10", and the version pin.</li>
+      <li><strong>One mistake in my own new test:</strong> it asserted that <code>claude-opus-5-7</code> gets a family price estimate. It does not: by design, any <code>claude-opus-5-…</code> ID matches the broad Opus 5 entry, and the existing FG-H2 test documents that. The probe now uses <code>claude-opus-6</code> and <code>claude-sonnet-6</code>, which no entry claims.</li>
+      <li><strong>Proof the new builder guard can fail:</strong> with the page's <code>claude-opus-5-6</code> rule temporarily removed, it failed ("expected 'always-on', actual 'default-on'"). The file was then restored.</li>
+      <li><strong>First format check failed</strong> on the new builder test's line length. It was fixed with the project's pinned Prettier 3.8.3.</li>
+      </ol>
+      <h2>Independent review before commit</h2>
+      <p>Two reviewers read the finished diff independently: one re-checked every fact against the official pages, the other checked consistency and invariants. A separate skeptic then re-checked each finding. Seven findings, all confirmed, all labeling or provenance (no price, rule, or ordering error):</p>
+      <ol>
+      <li>The retention caveat named only Opus 5.6, while the same sentence recommended Fable 5.2, which has the same rule. <strong>Fixed</strong> (see above).</li>
+      <li>The "legacy" tags covered Opus/Sonnet 5.5 but not Sonnet 5 or Opus 5, which are also Active (legacy). <strong>Fixed</strong> by not tagging any model "legacy".</li>
+      <li>The models-overview provenance note claimed the "legacy" status, but only the per-model pages say it. <strong>Fixed</strong> (claim removed from that note).</li>
+      <li>and 5. The Opus 5.5 and Sonnet 5.5 provenance notes gained a December 23 fact but kept a December 6 <code>checked</code> date. <strong>Fixed</strong>.</li>
+      <li>Test FG-H9 still named Opus 5.5 as the estimate's basis. <strong>Fixed</strong> (it now checks the label).</li>
+      <li><code>README-v2.md</code> (last edited September 26) still describes an older lineup and catalog version. It was already stale before this run. <strong>Not changed</strong>; recorded here for a later docs pass.</li>
+      </ol>
+      <p>The reviewers also confirmed matcher order, dated-snapshot IDs (<code>claude-opus-5-6-20261221</code>), the FG-H3 fingerprint, builder and catalog agreement for all 20 offered IDs, and that each new test fails if its part of the change is reverted.</p>
+      <h2>T3 ACP protocol check</h2>
+      <p>A handshake-only probe ran against this branch's <code>bin/t3-bridge-runner.sh</code> over standard input and output. No prompt was sent, so no bridge host started and no model was called.</p>
+      <ul>
+      <li>Before the change: version <code>1.0.0+2026-12-06-mythos-preview-limits</code>; 10 models.</li>
+      <li>After the change: version <code>1.0.0+2026-12-23-opus-sonnet-5-6</code>, protocol 1. <code>cursor/list_available_models</code> and <code>session/new</code> advertised the same 12 models in the same order, beginning <code>claude-sonnet-5</code>, <code>claude-opus-5-6</code>, <code>claude-sonnet-5-6</code>. <code>session/new</code> reported <code>claude-sonnet-5</code> as current. <code>session/set_model</code> accepted 12 of 12 and rejected an unknown ID.</li>
+      <li><code>bin/t3-cursor-shim.sh about --format json</code> → <code>cliVersion: 2026.12.23-bridge-runner-nightly</code>.</li>
+      <li><strong>The visible T3 Code model picker was not inspected.</strong> No provider was disabled, T3 was not restarted, and nothing was clicked in the running task.</li>
+      </ul>
+      <h2>Hosts and install</h2>
+      <ul>
+      <li>Managed host running at the start: <strong>none</strong> (all three launchd jobs not loaded; status reported all stopped).</li>
+      <li>Installed release: <code>/Users/alanman/Library/Application Support/Claude Bridge Lab/releases/2026-12-21T05-11-10-721Z-17efef</code>, installed on December 20 from pull request #38's worktree. Compared file by file with this branch's base (<code>origin/main</code>), 159 of 161 tracked <code>src/</code>, <code>bin/</code>, and <code>package.json</code> files match. The 2 that differ are the fallback fingerprint and the shim, and in both the installed copy is #38's newer version.</li>
+      <li><code>node bin/bridge-hosts.js install</code> was attempted once and refused at the controller lock (sandbox). Nothing was installed. Installing from this branch before #38 merges would also have rolled the installed fingerprint back from 2.1.353 to 2.1.333.</li>
+      <li>Standalone, desktop, and browser live tests: <strong>not run</strong>. No model requests were sent, so no HTTP 429 or 500 was observed. Browser login was not reached.</li>
+      <li>Host mode left running: <strong>none</strong> (same as at the start).</li>
+      </ul>
+      <h2>Checks</h2>
+      <div class="tw"><table>
+      <tr><th>Check</th><th>Result</th></tr>
+      <tr><td>Focused fingerprint, model, ACP/shim, pricing, command-builder tests (18 files)</td><td>final run: 234 of 242 pass. The 8 failures are <code>model-client</code> tests that start a localhost mock (<code>listen EPERM</code>)</td></tr>
+      <tr><td><code>npm test</code> before the change</td><td>1,373 of 1,416 pass; 38 fail and 5 are cancelled. All but one hit localhost <code>EPERM</code>. The exception checks that <code>http_proxy</code> is not a localhost address, and the sandbox injects its own localhost proxy</td></tr>
+      <tr><td><code>npm test</code> after the change, and again after the review fixes</td><td>1,375 of 1,418 pass; the <strong>identical</strong> 38 failures and 5 cancellations both times</td></tr>
+      <tr><td><code>npm run lint</code></td><td>passed</td></tr>
+      <tr><td><code>npm run check:docs</code></td><td>passed</td></tr>
+      <tr><td><code>npm run format:check</code></td><td>first run failed (my new test's formatting); passed after the fix and again after the review fixes</td></tr>
+      <tr><td><code>npm run test:starlark</code></td><td>first run did not start (Go cache blocked by the sandbox). With a temporary <code>GOCACHE</code>: 119 of 128 pass; 9 fail with <code>listen EPERM</code> (same result on the final tree)</td></tr>
+      </table></div>
+      <p>For comparison, the December 20 run, which had localhost access, passed all 1,414 tests and all 128 Starlark tests.</p>
+      <h2>Skipped checks and limits</h2>
+      <ul>
+      <li>Fingerprint capture and refresh: blocked (sandbox localhost; Claude Code is behind npm <code>latest</code> and updates only through the Claude app).</li>
+      <li>Install, standalone, desktop, and browser live tests: blocked (sandbox localhost).</li>
+      <li>New model identifiers were <strong>not</strong> exercised with live requests. The catalog facts come from the official pages only.</li>
+      <li>T3 Code's on-screen picker: not inspected (protocol advertisement only).</li>
+      <li>Ordinary VS Code (<code>VS Code — existing/debug</code>, port 11437): excluded by the task; not touched.</li>
+      </ul>
+      <h2>Next steps for Alan</h2>
+      <ol>
+      <li><strong>Review and merge pull request #38 first</strong>, then this run's pull request. The second one will show a one-line conflict in <code>bin/t3-cursor-shim.sh</code>; keep <code>2026.12.23-bridge-runner-nightly</code>.</li>
+      <li><strong>Update the Claude desktop app</strong> (it updates Claude Code from 2.1.355 toward 2.1.358). Then rerun the fingerprint refresh in a session that allows localhost.</li>
+      <li><strong>Allow localhost for scheduled runs</strong> if you want them to install and live-test: set <code>sandbox.network.allowLocalBinding: true</code> in your Claude Code settings. Without it, every weekly run will repeat today's blocks.</li>
+      <li>After both pull requests merge, reinstall and live-test from the playground folder in Terminal: <code>node bin/bridge-hosts.js install</code>, then <code>node scripts/hosting/verify-live.js standalone</code> (success looks like <code>BRIDGE_OK</code> with HTTP 200). If you plan to choose Opus 5.6 (or any Fable or Mythos 5.x model), your organization needs 30-day data retention or zero-data-retention eligibility; otherwise Anthropic answers with HTTP 400.</li>
+      <li>The main checkout still holds another session's uncommitted work, and the stray <code>.git/refs/heads/main (1)</code> file is still there.</li>
+      </ol>
+    </main>
+  </body>
+</html>

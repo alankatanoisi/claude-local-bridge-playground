@@ -63,10 +63,14 @@ const DEFAULT_ACP_MAX_STEPS = 1000;
 // the protocol or in T3's composer), so the token budget is a preset list.
 
 // Keep the existing default first; new releases stay above their older siblings.
-// Both ACP picker surfaces read this list (official pages checked 2026-11-30).
-// No new model id was added. Retired Sonnet 4.5 and Opus 4.1 were not in this list.
+// Both ACP picker surfaces read this list (official pages checked 2026-12-23).
+// Opus 5.6 and Sonnet 5.6 (released 2026-12-21) were added; Opus 5.5 and
+// Sonnet 5.5 stay because they are still Active (legacy). Retired Sonnet 4.5
+// and Opus 4.1 were not in this list.
 const MODEL_CHOICES = Object.freeze([
   'claude-sonnet-5',
+  'claude-opus-5-6',
+  'claude-sonnet-5-6',
   'claude-opus-5-5',
   'claude-fable-5-2',
   'claude-mythos-5-2',
