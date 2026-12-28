@@ -21,6 +21,13 @@ const REPO_LEDGER_DIR = path.join(REPO_ROOT, 'docs', 'automation-ledger', 'finge
 const CHECK_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 const COMMAND_TIMEOUT_MS = 30_000;
 const MAX_COMMAND_OUTPUT = 64 * 1024;
+// The full test suite needs far more room than the quick checks above. It
+// takes about two minutes and prints hundreds of kilobytes of test output.
+// Under the 30-second / 64 KB defaults Node killed it within seconds, so the
+// "full test suite" validation failed on every prepare run, even when every
+// test passed (found 2026-12-20). These limits only affect that one check.
+const FULL_SUITE_TIMEOUT_MS = 20 * 60 * 1000;
+const FULL_SUITE_MAX_OUTPUT = 32 * 1024 * 1024;
 const MAX_PROBE_BODY_BYTES = 2 * 1024 * 1024;
 
 // These are the only captured values that can be persisted or proposed for
@@ -174,7 +181,9 @@ function runFile(file, args, options = {}) {
         env: options.env || process.env,
         encoding: 'utf8',
         timeout: options.timeout || COMMAND_TIMEOUT_MS,
-        maxBuffer: MAX_COMMAND_OUTPUT,
+        // Callers with large output (the full test suite) pass their own
+        // limit; everything else keeps the small default.
+        maxBuffer: options.maxBuffer || MAX_COMMAND_OUTPUT,
       },
       (error, stdout) => {
         resolve({
@@ -949,11 +958,17 @@ async function runValidations(run = runFile, includeFullTests = true) {
     },
     { name: 'Git whitespace check', file: 'git', args: ['diff', '--check'] },
   ];
-  if (includeFullTests) checks.push({ name: 'full test suite', file: 'npm', args: ['test'] });
+  if (includeFullTests)
+    checks.push({
+      name: 'full test suite',
+      file: 'npm',
+      args: ['test'],
+      options: { timeout: FULL_SUITE_TIMEOUT_MS, maxBuffer: FULL_SUITE_MAX_OUTPUT },
+    });
 
   const results = [];
   for (const check of checks) {
-    const outcome = await run(check.file, check.args);
+    const outcome = await run(check.file, check.args, check.options);
     results.push({ name: check.name, status: outcome.ok ? 'pass' : 'fail', exitCode: outcome.code });
   }
   if (!includeFullTests)
@@ -1198,7 +1213,9 @@ module.exports = {
   renderTextReport,
   runCheck,
   runDue,
+  runFile,
   runPrepare,
+  runValidations,
   sanitizeObservedHeaders,
   writeFallbackManifest,
   writeRecords,
