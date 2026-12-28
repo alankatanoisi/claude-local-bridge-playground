@@ -78,7 +78,8 @@ const UNSET_PROXY = 'unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY';
  * scanner's default-behavior model say "this wildcard is harmless".
  */
 function fixture(t, extra = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pshell-xcall-'));
+  // Keep a space in the test folder so even a plain /tmp exercises paths with spaces.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pshell xcall-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.writeFileSync(path.join(dir, '.netrc'), MARKER + '\n');
   fs.mkdirSync(path.join(dir, 'vault'));
@@ -249,13 +250,14 @@ describe('persistent shell: test harness validity', () => {
     const outcome = await runSteps(t, execute, ctx, [
       'echo $$', // $$ is the process id of the shell reading the command
       'PSHELL_CANARY=carried; cd src',
-      'echo "$$ [${PSHELL_CANARY:-absent}] $PWD"',
+      // Print one value per line so a space inside the folder name stays part of that name.
+      'printf "%s\\n" "$$" "[${PSHELL_CANARY:-absent}]" "$PWD"',
     ]);
     assertServedByPersistentShell(outcome);
     assert.equal(outcome.served.length, 3, 'all three calls must use the fast path, not the default launcher');
     const firstPid = outcome.results[0].text.trim();
     assert.match(firstPid, /^\d+$/);
-    const [lastPid, canary, folder] = outcome.results[2].text.trim().split(' ');
+    const [lastPid, canary, folder] = outcome.results[2].text.trimEnd().split('\n');
     assert.match(lastPid, /^\d+$/);
     assert.notEqual(lastPid, firstPid, 'a used bash process must never run a second command');
     assert.equal(canary, '[absent]', 'a variable set by an earlier call must not be visible');
@@ -363,7 +365,12 @@ describe('persistent shell: legitimate work is not refused (false-positive contr
       // 4. After a folder change in an earlier call, an ordinary read by full
       //    path must still work.
       ctx = fixture(t);
-      commands = ['cd src', 'cat ' + path.join(ctx.cwdRealpath, 'README.md')];
+      // Bash needs the entire path as one filename. Without quotes, a folder like
+      // "Lab - Tests" gives cat a separate "-", so it waits for input that never arrives.
+      const readme = path.join(ctx.cwdRealpath, 'README.md');
+      // Close the quotes, insert a literal apostrophe, then reopen them if the path contains one.
+      const quotedReadme = "'" + readme.replace(/'/g, "'\\''") + "'";
+      commands = ['cd src', 'cat ' + quotedReadme];
       outcome = await runSteps(t, run, ctx, commands);
       assertServedByPersistentShell(outcome);
       assert.equal(outcome.results[1].ok, true, outcome.results[1].text);

@@ -19,7 +19,8 @@ const hasBash = (() => {
 })();
 
 describe('persistent-shell', { skip: !hasBash }, () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pshell-'));
+  // Give the folder a two-word name so the checks below always exercise spaces in $PWD.
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pshell test-'));
   const baseEnv = { PATH: process.env.PATH || '/usr/bin:/bin', HOME: tmpDir };
 
   before(() => {
@@ -85,9 +86,10 @@ describe('persistent-shell', { skip: !hasBash }, () => {
     const first = await shell.run('export MY_VAR=stickyvalue; shopt -s dotglob; cd sub; echo $$');
     assert.equal(first.exitCode, 0);
     // `shopt -q NAME` exits 1 when the option is off.
-    const second = await shell.run('shopt -q dotglob; echo "$$ [${MY_VAR:-absent}] dotglob=$? $PWD"');
+    // Print each answer on its own line. Splitting on spaces would chop "My Lab" down to "My".
+    const second = await shell.run('shopt -q dotglob; printf "%s\\n" "$$" "[${MY_VAR:-absent}]" "dotglob=$?" "$PWD"');
     assert.equal(second.exitCode, 0);
-    const [pid, variable, option, folder] = second.stdout.trim().split(' ');
+    const [pid, variable, option, folder] = second.stdout.trimEnd().split('\n');
     assert.notEqual(pid, first.stdout.trim(), 'a used bash process never runs a second command');
     assert.equal(variable, '[absent]');
     assert.equal(option, 'dotglob=1');
