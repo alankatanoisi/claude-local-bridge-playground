@@ -41,8 +41,43 @@ describe('P1-07 model catalog', () => {
     );
   });
 
+  // Opus 5.6 and Sonnet 5.6 were released 2026-12-21 (official model pages,
+  // checked 2026-12-23). Before they had their own entries, the broad Opus 5
+  // and Sonnet 5 matchers claimed both ids, which priced Opus 5.6 at $5/$25
+  // and let `--thinking off` pass local validation only to fail upstream.
+  it('uses point-release rules and prices for the December 5.6 additions', () => {
+    const opus = catalog.catalogEntryForModel('claude-opus-5-6');
+    const sonnet = catalog.catalogEntryForModel('claude-sonnet-5-6');
+    assert.equal(opus.label, 'Claude Opus 5.6');
+    assert.equal(sonnet.label, 'Claude Sonnet 5.6');
+    for (const entry of [opus, sonnet]) {
+      assert.equal(entry.contextWindow, 1_000_000);
+      assert.equal(entry.maxOutputTokens, 128_000);
+      assert.deepEqual(entry.effortLevels, ['low', 'medium', 'high', 'xhigh', 'max']);
+      assert.equal(entry.thinking, 'always-on');
+      assert.equal(entry.sampling, 'default-only');
+      assert.equal(entry.lifecycle, 'active');
+    }
+    assert.deepEqual({ ...opus.pricing }, { input: 4, output: 20, cache_read: 0.2, cache_write: 8 });
+    assert.deepEqual({ ...sonnet.pricing }, { input: 2, output: 10, cache_read: 0.1, cache_write: 4 });
+    // Thinking cannot be turned off on either model at any effort level.
+    for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6']) {
+      assert.throws(() => resolveModelControls({ model, thinking: 'off', effort: 'low' }), /always on/);
+    }
+    // The older family members keep their own rules.
+    assert.equal(catalog.catalogEntryForModel('claude-opus-5').pricing.input, 5);
+    assert.equal(catalog.catalogEntryForModel('claude-sonnet-5').pricing.cache_read, 0.2);
+    // An id that no entry claims (a future major version) estimates its price
+    // from the newest known family member. A dashed id such as claude-opus-5-7
+    // would instead match the broad Opus 5 entry; FG-H2 documents that.
+    const futureOpus = resolveRatesDetailed('claude-opus-6');
+    assert.equal(futureOpus.source, 'family-estimate');
+    assert.equal(futureOpus.label, 'Claude Opus 5.6');
+    assert.equal(resolveRatesDetailed('claude-sonnet-6').label, 'Claude Sonnet 5.6');
+  });
+
   it('has a version and provenance-annotated sources', () => {
-    assert.equal(catalog.CATALOG_VERSION, '2026-12-06-mythos-preview-limits');
+    assert.equal(catalog.CATALOG_VERSION, '2026-12-23-opus-sonnet-5-6');
     assert.ok(catalog.CATALOG_SOURCES.length > 0);
     for (const source of catalog.CATALOG_SOURCES) {
       assert.ok(source.id && source.url && source.status, 'every source names id/url/status');

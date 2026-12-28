@@ -849,7 +849,9 @@
                 <label for="coordinatorModel">Model</label>
                 <select id="coordinatorModel">
                   <option value="claude-sonnet-5" selected>claude-sonnet-5 (default)</option>
-                  <option value="claude-opus-5-5">claude-opus-5-5 (latest Opus)</option>
+                  <option value="claude-opus-5-6">claude-opus-5-6 (latest Opus; effort defaults to medium)</option>
+                  <option value="claude-sonnet-5-6">claude-sonnet-5-6 (latest Sonnet; effort defaults to medium)</option>
+                  <option value="claude-opus-5-5">claude-opus-5-5 (effort defaults to medium)</option>
                   <option value="claude-fable-5-2">claude-fable-5-2 (latest Fable)</option>
                   <option value="claude-mythos-5-2">claude-mythos-5-2 (limited availability)</option>
                   <option value="claude-sonnet-5-5">claude-sonnet-5-5</option>
@@ -1042,7 +1044,9 @@
                   >
                   <select id="model">
                     <option value="claude-sonnet-5" selected>claude-sonnet-5 (default)</option>
-                    <option value="claude-opus-5-5">claude-opus-5-5 (latest Opus)</option>
+                    <option value="claude-opus-5-6">claude-opus-5-6 (latest Opus; effort defaults to medium)</option>
+                    <option value="claude-sonnet-5-6">claude-sonnet-5-6 (latest Sonnet; effort defaults to medium)</option>
+                    <option value="claude-opus-5-5">claude-opus-5-5 (effort defaults to medium)</option>
                     <option value="claude-fable-5-2">claude-fable-5-2 (latest Fable)</option>
                     <option value="claude-mythos-5-2">claude-mythos-5-2 (limited availability)</option>
                     <option value="claude-sonnet-5-5">claude-sonnet-5-5</option>
@@ -2287,6 +2291,8 @@ node bin/local-bridge-undo.js run &lt;run-id|session-id&gt; --cwd /path/to/proje
       // MATTERS: the first match wins, and "claude-fable-5-1" also matches the
       // "claude-fable-5" prefix, so point releases sit above their family.
       const MODEL_RULES = [
+        { prefix: 'claude-opus-5-6', effort: EFFORT_LEVELS, thinking: 'always-on', sampling: 'default-only', maxOutput: 128000 },
+        { prefix: 'claude-sonnet-5-6', effort: EFFORT_LEVELS, thinking: 'always-on', sampling: 'default-only', maxOutput: 128000 },
         { prefix: 'claude-fable-5-2', effort: EFFORT_LEVELS, thinking: 'always-on', sampling: 'default-only', maxOutput: 128000 },
         { prefix: 'claude-mythos-5-2', effort: EFFORT_LEVELS, thinking: 'always-on', sampling: 'default-only', maxOutput: 128000 },
         { prefix: 'claude-sonnet-5-5', effort: EFFORT_LEVELS, thinking: 'always-on', sampling: 'default-only', maxOutput: 128000 },
