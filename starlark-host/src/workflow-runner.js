@@ -180,13 +180,29 @@ async function runWorkflow({
 }
 
 /** Reopen the same run for either CLI; no collection or replanning on resume. */
-async function resumeWorkerRun({ runDir, mode = 'mock', maxCostUsd = 0, campaignId = null, controller }) {
+async function resumeWorkerRun({
+  runDir,
+  currentConfig = null,
+  mode = 'mock',
+  maxCostUsd = 0,
+  campaignId = null,
+  controller,
+}) {
   runDir = path.resolve(runDir);
   const saved = JSON.parse(fs.readFileSync(path.join(runDir, 'run-context.json'), 'utf8'));
   const context = saved.executionContext;
   if (!context || mode !== context.mode) throw new Error('resume mode must explicitly match the saved run mode');
+  const state = JSON.parse(fs.readFileSync(path.join(runDir, 'state.json'), 'utf8'));
+  const completed = state.phase === 'completed';
+  // Two saved fields could redirect a live resume: runnerRepo (code we load)
+  // and bridgeUrl (where prompts and the caller token go). Both must equal the
+  // host configuration loaded for this invocation, checked before any module
+  // loading, budget reopening, or network request. ONLY those two are compared;
+  // other saved fields, such as the campaign ledger path, are still trusted.
+  // A completed run uses neither, so a repo that has since moved is no obstacle.
+  const liveAuthority = mode === 'live' && !completed ? resolveLiveResumeAuthority(saved.config, currentConfig) : null;
   validateRunOptions({
-    config: saved.config,
+    config: liveAuthority ? currentConfig : saved.config,
     mode,
     faultProfile: saved.faultProfile,
     traceLevel: context.traceLevel,
@@ -195,9 +211,8 @@ async function resumeWorkerRun({ runDir, mode = 'mock', maxCostUsd = 0, campaign
   if (mode === 'live' && (maxCostUsd !== context.maxCostUsd || (campaignId && campaignId !== context.campaignId))) {
     throw new Error('live resume must retain the saved cost cap and campaign');
   }
-  const state = JSON.parse(fs.readFileSync(path.join(runDir, 'state.json'), 'utf8'));
   // A completed run is a read-only no-op, including no new budget calls.
-  if (state.phase === 'completed') return { runDir, phase: state.phase, resumed: false };
+  if (completed) return { runDir, phase: state.phase, resumed: false };
   if (mode === 'live' && (!context.budgetLedgerPath || !fs.existsSync(context.budgetLedgerPath))) {
     throw new Error('saved campaign ledger is missing; refusing to create a fresh allowance on resume');
   }
@@ -213,8 +228,8 @@ async function resumeWorkerRun({ runDir, mode = 'mock', maxCostUsd = 0, campaign
   const bridge =
     mode === 'live'
       ? new ClaudeBridge({
-          runnerRepo: saved.config.runnerRepo,
-          bridgeUrl: saved.config.bridgeUrl,
+          runnerRepo: liveAuthority.runnerRepo,
+          bridgeUrl: liveAuthority.bridgeUrl,
           callerToken: process.env.BRIDGE_CALLER_TOKEN,
           budget,
           effort: saved.config.effort,
@@ -239,6 +254,31 @@ async function resumeWorkerRun({ runDir, mode = 'mock', maxCostUsd = 0, campaign
     failures: result.results.filter((item) => !item.ok).length,
     estimatedCostUsd: budget.usedUsd,
     campaignId: budget.campaignId || null,
+  };
+}
+
+function resolveLiveResumeAuthority(savedConfig, currentConfig) {
+  if (!currentConfig) {
+    throw new Error('live resume requires the current host configuration');
+  }
+  for (const field of ['runnerRepo', 'bridgeUrl']) {
+    if (typeof currentConfig[field] !== 'string' || currentConfig[field].length === 0) {
+      throw new Error(`current host configuration is missing ${field}`);
+    }
+    if (savedConfig?.[field] !== currentConfig[field]) {
+      // The saved value is untrusted text about to be printed to a terminal, so
+      // JSON.stringify quotes it and escapes newlines and ESC (the character
+      // that starts terminal color/cursor commands).
+      throw new Error(
+        `saved ${field} does not match current host configuration; refusing live resume ` +
+          `(saved: ${JSON.stringify(savedConfig?.[field])}, current: ${JSON.stringify(currentConfig[field])}). ` +
+          'If you moved the repository or changed its configuration, resume from the original setup or start a new run.',
+      );
+    }
+  }
+  return {
+    runnerRepo: currentConfig.runnerRepo,
+    bridgeUrl: currentConfig.bridgeUrl,
   };
 }
 

@@ -28,6 +28,7 @@ async function main() {
     try {
       const summary = await resumeWorkerRun({
         runDir: args.resume,
+        currentConfig: config,
         mode,
         maxCostUsd: Number(args.maxCostUsd || 0),
         campaignId: args.campaign,
