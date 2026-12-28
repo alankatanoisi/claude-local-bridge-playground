@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bridge maintenance check — December 27, 2026</title>
+    <style>
+      :root { color-scheme: light; }
+      body { margin: 0; background: #eef3f8; color: #203446; font: 16px/1.65 system-ui, -apple-system, sans-serif; }
+      main { max-width: 1060px; margin: 36px auto; padding: 42px 48px; background: #fff; border-radius: 20px; box-shadow: 0 12px 40px #233d5512; }
+      h1 { margin-top: 0; font-size: 30px; line-height: 1.2; }
+      h2 { margin-top: 36px; padding-bottom: 8px; border-bottom: 2px solid #dce8f1; font-size: 22px; }
+      h3 { margin-top: 26px; font-size: 18px; }
+      code { padding: 2px 5px; border-radius: 5px; background: #edf2f6; font-size: .92em; overflow-wrap: anywhere; }
+      a { color: #0969a8; }
+      table { width: 100%; margin: 16px 0; border-collapse: collapse; font-size: 14px; }
+      th, td { padding: 10px 12px; border: 1px solid #d7e1e9; text-align: left; vertical-align: top; }
+      th { background: #edf4f9; }
+      .outcome { padding: 20px 22px; border-left: 5px solid #248257; border-radius: 12px; background: #eaf7ef; font-size: 18px; }
+      .warn { padding: 16px 20px; border-left: 5px solid #b7791f; border-radius: 12px; background: #fff6df; }
+      .failure { padding: 16px 20px; border-left: 5px solid #b84a42; border-radius: 12px; background: #fff0ee; }
+      .small { color: #526a7c; font-size: 14px; }
+      li { margin: 7px 0; }
+      .steps li { margin-bottom: 14px; }
+      @media (max-width: 760px) { main { margin: 0; padding: 26px 20px; border-radius: 0; } table { display: block; overflow-x: auto; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Bridge maintenance check — December 27, 2026</h1>
+      <p class="outcome"><strong>Outcome:</strong> the Claude Code fallback is refreshed from 2.1.333 to a real localhost capture of 2.1.358, the December Opus 5.6 and Sonnet 5.6 model updates are included, and standalone plus desktop passed live verification. Browser-mode verification was skipped because its editor login could not be completed. All automated test suites and repository gates passed.</p>
+      <p class="small">Markdown twin: <a href="bridge-maintenance-2026-12-27.md">bridge-maintenance-2026-12-27.md</a></p>
+
+      <h2>Location and Git scope</h2>
+      <ul>
+        <li>Original checkout: <code>/Users/alanman/Developer/claude-local-bridge-playground</code>, on <code>main</code> at <code>8f09860</code>.</li>
+        <li>The original checkout held another session's modified and untracked work. It was not reset, stashed, fast-forwarded, or used for this patch.</li>
+        <li>Clean worktree: <code>/Users/alanman/Developer/claude-local-bridge-playground/.claude/worktrees/fingerprint-refresh-2026-12-27</code>.</li>
+        <li>Branch: <code>codex/fingerprint-refresh-2026-12-27</code>, from remote <code>main</code> at <code>4f5c3b6d1c1e5ebfe64e82195c1866140d3bbca1</code>.</li>
+        <li>Remote: <code>https://github.com/alankatanoisi/claude-local-bridge-playground.git</code>.</li>
+        <li>Initially running host: <strong>standalone</strong> on port 11467; desktop and browser were stopped. Standalone was restored and re-verified.</li>
+        <li>Ordinary VS Code, other editors, and port 11437 were excluded and left alone. No process was killed by guesswork.</li>
+      </ul>
+      <p class="warn"><code>git fetch origin main</code> failed with <code>fatal: bad object refs/heads/main (1)</code>. The extra <code>.git/refs/heads/main (1)</code> file was left untouched. <code>git ls-remote</code> independently confirmed remote <code>main</code> as <code>4f5c3b6</code>, the exact branch base.</p>
+      <p>Earlier maintenance pull requests remain open: <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/38">#38</a> (fingerprint 2.1.353) and <a href="https://github.com/alankatanoisi/claude-local-bridge-playground/pull/42">#42</a> (December 23 model changes). If they merge first, conflict resolution should keep fingerprint <strong>2.1.358</strong> and <code>cliVersion</code> <strong>2026.12.27-bridge-runner-nightly</strong>.</p>
+
+      <h2>Fingerprint result</h2>
+      <table>
+        <thead><tr><th>Field</th><th>Saved before</th><th>Fresh capture</th><th>npm registry</th></tr></thead>
+        <tbody>
+          <tr><td>Claude Code</td><td>2.1.333</td><td>2.1.358</td><td>latest: 2.1.358</td></tr>
+          <tr><td>User agent</td><td>claude-cli/2.1.333 (external, sdk-cli)</td><td>claude-cli/2.1.358 (external, sdk-cli)</td><td>—</td></tr>
+          <tr><td>Runtime</td><td>v26.12.1</td><td>v26.12.1</td><td>—</td></tr>
+          <tr><td>Library</td><td>0.128.0</td><td>0.128.0</td><td>—</td></tr>
+          <tr><td>Beta headers</td><td colspan="2"><code>claude-code-20250219,interleaved-thinking-2025-05-14</code> — identical</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>The first <code>prepare</code> correctly skipped the dirty main checkout. A clean-worktree <code>prepare</code> then captured 2.1.358 and updated only allowlisted fields.</li>
+        <li>The optional combined updater command was declined and not retried. It was unnecessary because local and npm latest were already both 2.1.358.</li>
+        <li>All non-version stable headers matched. Capability-specific or unreviewed beta flags were excluded.</li>
+        <li>The agent identity matched. A billing block was present; only its presence was recorded. Its value was not saved, printed, or replayed, and <code>billingBlock</code> remains <code>null</code>.</li>
+        <li>The explicit test pin moved only after the real capture.</li>
+      </ul>
+      <p class="outcome">Final check: local, npm latest, and saved fallback are all 2.1.358, with <strong>zero stable-header differences</strong>. Presence-only billing drift remains, so the final action is <code>report only</code>, not a claim of zero total drift.</p>
+      <h3>Ledger records (UTC filenames; December 27 Pacific)</h3>
+      <ol>
+        <li><code>docs/automation-ledger/fingerprint-checks/2026-12-28T05-40-47-111Z-prepare.md</code> — initial dirty-main skip.</li>
+        <li><code>docs/automation-ledger/fingerprint-checks/2026-12-28T05-44-29-300Z-prepare.md</code> — patch prepared on the dated branch.</li>
+        <li><code>docs/automation-ledger/fingerprint-checks/2026-12-28T07-48-03-062Z-check.md</code> — final check after standalone was restored.</li>
+      </ol>
+      <p>Each ledger has a standalone HTML companion. No credentials, authorization values, session identifiers, raw request bodies, private logs, or billing values are included.</p>
+
+      <h2>Model catalog and T3 ACP verification</h2>
+      <p>Official Anthropic pages fetched on <strong>December 27, 2026</strong>:</p>
+      <ul>
+        <li><a href="https://platform.claude.com/docs/en/about-claude/models/overview">Models overview</a></li>
+        <li><a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a></li>
+        <li><a href="https://platform.claude.com/docs/en/build-with-claude/effort">Effort</a></li>
+        <li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Thinking</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration">thinking configuration</a></li>
+        <li><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Model deprecations</a></li>
+        <li><a href="https://platform.claude.com/docs/en/models/opus-5-6/overview">Claude Opus 5.6</a> and <a href="https://platform.claude.com/docs/en/models/sonnet-5-6/overview">Claude Sonnet 5.6</a></li>
+      </ul>
+      <p>Today's pages confirm catalog version <code>2026-12-23-opus-sonnet-5-6</code>:</p>
+      <ul>
+        <li>Current lineup: Fable 5.2, Opus 5.6, Sonnet 5.6, and Haiku 5.5.</li>
+        <li>Opus 5.6: 1M context, 128K output, always-on adaptive thinking, medium default effort, $4/$20, $0.20 cache reads, $8 one-hour cache writes.</li>
+        <li>Sonnet 5.6: 1M context, 128K output, always-on adaptive thinking, medium default effort, $2/$10, $0.10 cache reads, $4 one-hour cache writes.</li>
+        <li>Both point releases precede broader family matchers. Older models, limited and deprecated lifecycle labels, Haiku's 100K tier, and cache-inclusive prompt sizing remain intact.</li>
+        <li>The shared default remains <strong><code>claude-sonnet-5</code></strong>.</li>
+      </ul>
+      <p>The already-reviewed December 23 changes came from local commit <code>6a91de7</code>, without its old reports. Facts were re-checked against today's pages. Updated surfaces: <code>src/runner/model-catalog.js</code>, <code>src/runner/acp/agent.js</code>, both command builders, <code>docs/runner-quickstart.html</code>, and <code>bin/t3-cursor-shim.sh</code>. The shim now reports <code>2026.12.27-bridge-runner-nightly</code>.</p>
+      <h3>Protocol-only check through <code>bin/t3-bridge-runner.sh</code></h3>
+      <ul>
+        <li>Agent version <code>1.0.0+2026-12-23-opus-sonnet-5-6</code>, protocol 1.</li>
+        <li><code>cursor/list_available_models</code> and <code>session/new</code> advertised the same 12 models in the same order.</li>
+        <li>Current model stayed <code>claude-sonnet-5</code>; <code>session/set_model</code> accepted all 12 and rejected an unknown ID.</li>
+        <li>No prompt, managed-host start, or model request occurred.</li>
+        <li>The visible T3 Code picker was <strong>not inspected</strong>. T3 was not restarted, no provider was disabled, and the running task was not clicked.</li>
+      </ul>
+
+      <h2>Installed copies and live host results</h2>
+      <p>Installed release:</p>
+      <p><code>/Users/alanman/Library/Application Support/Claude Bridge Lab/releases/2026-12-28T07-43-26-594Z-28892c</code></p>
+      <ul>
+        <li>Standalone: <strong>161/161</strong> files match across <code>src/</code>, <code>bin/</code>, and <code>package.json</code>; fingerprint 2.1.358.</li>
+        <li>Desktop extension: <strong>150/150</strong> <code>src/</code> files match; fingerprint 2.1.358.</li>
+        <li>Browser extension: <strong>150/150</strong> <code>src/</code> files match; fingerprint 2.1.358.</li>
+      </ul>
+      <table>
+        <thead><tr><th>Mode</th><th>Buffered</th><th>Streaming</th><th>Runner <code>list_files</code></th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Standalone (initial)</td><td>HTTP 200, 550 B</td><td>HTTP 200, 1,398 B</td><td>exit 0; 1 call; 1 ok</td><td>pass</td></tr>
+          <tr><td>Desktop</td><td>HTTP 200, 550 B</td><td>HTTP 200, 1,413 B</td><td>exit 0; 1 call; 1 ok</td><td>pass first try</td></tr>
+          <tr><td>Browser</td><td>not run</td><td>not run</td><td>not run</td><td>skipped at login</td></tr>
+          <tr><td>Standalone (restored)</td><td>HTTP 200, 550 B</td><td>HTTP 200, 1,413 B</td><td>exit 0; 1 call; 1 ok</td><td>pass</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Desktop produced no empty HTTP 500, so no retry was needed.</li>
+        <li>No HTTP 429 occurred, so there was no reset time to record and no early model-request stop.</li>
+        <li>Browser reached the login page. A paste keystroke did not reach the workbench within 20 seconds; one alternate clipboard attempt timed out after 15 seconds. No password was printed or recorded. The preview tab was closed, browser mode stopped, and no browser model request sent.</li>
+        <li><strong>Standalone is the managed mode left running.</strong> Desktop and browser are stopped.</li>
+      </ul>
+
+      <h2>Automated checks and first failures</h2>
+      <table>
+        <thead><tr><th>Check</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Initial built-in <code>fingerprint:prepare</code> validation</td><td><strong>4 passed, 2 failed</strong>: focused fingerprint and full suite exited 1 before the version-pin fix; lint, docs, focused formatting, and whitespace passed</td></tr>
+          <tr><td>First manual focused fingerprint run</td><td><strong>49 passed, 1 failed</strong>: actual 2.1.358 versus explicit expected 2.1.333</td></tr>
+          <tr><td>Focused suite after pin fix and model updates</td><td><strong>256 passed</strong>, 0 failed</td></tr>
+          <tr><td>Full <code>npm test</code></td><td><strong>1,414 passed</strong>, 0 failed, 0 skipped, 0 cancelled</td></tr>
+          <tr><td><code>npm run lint</code></td><td>passed</td></tr>
+          <tr><td><code>npm run check:docs</code></td><td>passed; 22 tools, 78 CLI flags, 20 offered builder models, default <code>claude-sonnet-5</code>, 24 live primitives, 10 mirrored rules</td></tr>
+          <tr><td><code>npm run format:check</code></td><td>passed</td></tr>
+          <tr><td><code>npm run test:starlark</code></td><td><strong>128 passed</strong>, 0 failed, 0 skipped</td></tr>
+        </tbody>
+      </table>
+      <p class="failure">The initial failures remain visible here and in the prepare ledger/HTML. They were not rewritten as first-attempt passes.</p>
+
+      <h2>Skipped checks, limits, and handoff</h2>
+      <ul>
+        <li>Browser live verification was skipped at login.</li>
+        <li>Opus 5.6 and Sonnet 5.6 were not exercised with live requests. Their evidence is official documentation, protocol advertisement, and tests. Live acceptance used only <code>claude-sonnet-5</code>.</li>
+        <li>The visible T3 picker was not inspected; only ACP protocol behavior was checked.</li>
+        <li>Ordinary VS Code on port 11437 was excluded and not tested.</li>
+        <li>The stray Git reference and another session's dirty files remain for owner review.</li>
+      </ul>
+      <h3>To retry browser mode by hand</h3>
+      <ol class="steps">
+        <li>In Terminal, open <code>/Users/alanman/Developer/claude-local-bridge-playground/.claude/worktrees/fingerprint-refresh-2026-12-27</code>, then run <code>node bin/bridge-hosts.js start browser</code>. Success looks like the local editor opening and the password being copied to the clipboard. This temporarily stops standalone.</li>
+        <li>Paste the clipboard into the code-server login page. Success is the VS Code workbench appearing, not merely a listening port.</li>
+        <li>From that same folder, run <code>node scripts/hosting/verify-live.js browser</code>. Success is HTTP 200 for buffered and streaming checks plus one successful <code>list_files</code> loop.</li>
+        <li>Restore standalone from that folder with <code>node bin/bridge-hosts.js start standalone --no-open</code>, then run <code>node scripts/hosting/verify-live.js standalone</code>. Success is the same three passing checks with standalone left running.</li>
+      </ol>
+    </main>
+  </body>
+</html>
