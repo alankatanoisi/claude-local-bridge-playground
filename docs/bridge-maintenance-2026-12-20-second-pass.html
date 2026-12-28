@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bridge maintenance check — December 20, 2026 (second pass)</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #eef3f8; color: #203446; font: 17px/1.7 system-ui, sans-serif; }
+      main { max-width: 980px; margin: 42px auto; padding: 46px 54px; background: white; border-radius: 24px; box-shadow: 0 18px 65px #243d5512; }
+      .eyebrow { color: #276d66; text-transform: uppercase; letter-spacing: 0.13em; font-size: 12px; font-weight: 750; }
+      h1 { font-size: 36px; line-height: 1.2; letter-spacing: -0.03em; }
+      h2 { font-size: 24px; margin-top: 38px; border-top: 1px solid #dce5ed; padding-top: 24px; }
+      code { background: #f0f4f7; border-radius: 5px; padding: 2px 5px; font-size: 0.85em; }
+      a { color: #186e9b; }
+      .table-wrap { overflow-x: auto; }
+      table { border-collapse: collapse; width: 100%; margin: 16px 0 8px; }
+      th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e3ebf2; }
+      th { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #5b7083; }
+      .pass { color: #1d7a45; font-weight: 650; }
+      .fail { color: #a8321e; font-weight: 650; }
+      .skip { color: #8a6100; font-weight: 650; }
+      .callout { background: #f3f8fc; border-left: 4px solid #186e9b; padding: 14px 18px; border-radius: 10px; }
+      .warn { background: #fff4e0; border-left: 4px solid #c27b00; padding: 14px 18px; border-radius: 10px; }
+      @media (max-width: 640px) { main { margin: 16px; padding: 24px 20px; } h1 { font-size: 28px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">Claude playground · December 20, 2026 · weekly scheduled run, second pass</div>
+      <h1>Bridge maintenance check (second pass)</h1>
+      <p>
+        <strong>No fingerprint, model, or ACP drift. One real defect was found and fixed: the full-test-suite check
+        inside <code>npm run fingerprint:prepare</code> could never pass. Standalone and desktop passed every live check.
+        Browser mode was blocked at its login page again.</strong>
+        This pass ran about two hours after the <a href="bridge-maintenance-2026-12-20.html">first pass</a>. The Markdown
+        twin of this page is <a href="bridge-maintenance-2026-12-20-second-pass.md">bridge-maintenance-2026-12-20-second-pass.md</a>.
+      </p>
+      <ol>
+        <li><strong>Fingerprint unchanged.</strong> Local Claude Code, npm <code>latest</code>, and the saved fallback are all 2.1.353.</li>
+        <li><strong>Model catalog unchanged.</strong> 333 facts compared against official pages fetched tonight; no discrepancy claimed; no new model identifier.</li>
+        <li><strong>Fixed a "false red"</strong>: a check that fails even when everything is fine. Details below.</li>
+      </ol>
+
+      <h2>Location and Git scope</h2>
+      <ul>
+        <li>This task started in the main checkout (<code>/Users/alanman/Developer/claude-local-bridge-playground</code>) on <code>main</code>, which still holds another session's uncommitted work. It was left exactly as it was.</li>
+        <li>Today's dated branch <code>codex/fingerprint-refresh-2026-12-20</code> already existed in its own clean worktree (<code>/Users/alanman/Developer/claude-local-bridge-fingerprint-2026-12-20/claude-local-bridge-playground</code>), one commit on top of <code>origin/main</code> (<code>4f5c3b6</code>), with open pull request #38. This pass worked there and pushed onto that branch instead of opening a second pull request.</li>
+        <li><code>git fetch</code> again printed <code>bad object refs/heads/main (1)</code> because of a stray file in the main checkout's <code>.git/refs/heads/</code> folder. <code>git ls-remote</code> confirmed <code>origin/main</code> was current. The file was not deleted.</li>
+        <li>A temporary, Git-ignored <code>node_modules</code> symlink to the main checkout's copy was used during the run and then removed.</li>
+        <li>Managed host running at the start: <strong>none</strong>. All three were left stopped.</li>
+      </ul>
+
+      <h2>Fingerprint</h2>
+      <ul>
+        <li><code>claude --version</code>: 2.1.353. npm dist-tags: <code>latest</code> 2.1.353, <code>next</code> 2.1.353, <code>stable</code> 2.1.352.</li>
+        <li>Localhost capture with dummy credentials: 0 stable-header differences, no release drift, identity block matched. The billing block was present in the capture and absent from the fallback, by design (value not recorded). Seven capability-specific beta flags were excluded, the same as the first pass.</li>
+        <li>The fallback JSON was rewritten byte-for-byte identical. The explicit version test was not touched.</li>
+        <li>Ledger entries, each with an HTML companion (UTC filenames; all are December 20 Pacific):
+          <a href="automation-ledger/fingerprint-checks/2026-12-21T05-01-13-234Z-prepare.html">first prepare</a> (5 passed, 1 failed),
+          <a href="automation-ledger/fingerprint-checks/2026-12-21T05-05-36-828Z-prepare.html">prepare rerun after the fix</a> (6 passed, 0 failed),
+          <a href="automation-ledger/fingerprint-checks/2026-12-21T05-12-16-412Z-check.html">final check</a>.</li>
+      </ul>
+
+      <h2>The defect: prepare's full-suite check could never pass</h2>
+      <p class="warn"><strong>First failure, kept visible.</strong> The first prepare run reported 5 passed, 1 failed; the failure was <code>full test suite</code>. Run on its own a minute later, <code>npm test</code> passed 1,412/1,412.</p>
+      <ul>
+        <li><strong>Cause.</strong> Every validation command, including <code>npm test</code>, ran through one helper with a 30-second timeout and a 64 KB output buffer. The suite takes about 119 seconds and prints about 396 KB. With those exact settings Node killed it after <strong>1.9 seconds</strong> with <code>ERR_CHILD_PROCESS_STDIO_MAXBUFFER</code> ("too much output"). The helper reported that as "exit code 1", which hid the reason.</li>
+        <li><strong>How long.</strong> The private prepare reports record 5 full-suite failures and 0 passes, plus 3 older reports without this check. Every prepare run has therefore said "leave for manual review", even when nothing was wrong.</li>
+        <li><strong>Correction to the first pass.</strong> Its report says the full-suite failure was the version pin. The pin did fail the focused tests, but the full-suite check would have failed anyway. The first pass's files were left unedited; this note is the correction.</li>
+        <li><strong>Fix.</strong> In <code>scripts/claude-code-fingerprint.js</code>, the full suite now gets a 20-minute timeout and a 32 MB buffer, and <code>runFile</code> honors a caller's buffer size. The quick checks keep their small limits. Two regression tests were added to <code>test/fingerprint-automation.test.js</code>.</li>
+        <li><strong>Red first, honestly.</strong> The very first test run failed only with "not a function", which proved nothing. After exporting the functions, both tests failed for the real reasons. After the fix: focused fingerprint tests 52/52.</li>
+        <li><strong>End-to-end proof.</strong> With the fix committed locally (<code>af83d82</code>), the prepare rerun reported 6/6 validations passed: the first recorded pass of its full-suite check.</li>
+      </ul>
+
+      <h2>Model catalog check</h2>
+      <p>Official pages fetched as raw Markdown on December 20, 2026 (Pacific) by five read-only comparers. One verifier per dimension was ready to refute any claim, but none was raised.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dimension</th><th>Pages loaded</th><th>Facts compared</th><th>Claims</th><th>New IDs</th></tr></thead>
+          <tbody>
+            <tr><td>Pricing</td><td>1</td><td>76</td><td class="pass">0</td><td>0</td></tr>
+            <tr><td>Effort</td><td>2</td><td>38</td><td class="pass">0</td><td>0</td></tr>
+            <tr><td>Thinking</td><td>8</td><td>78</td><td class="pass">0</td><td>0</td></tr>
+            <tr><td>Lifecycle</td><td>7</td><td>52</td><td class="pass">0</td><td>0</td></tr>
+            <tr><td>Per-model specs</td><td>20</td><td>89</td><td class="pass">0</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>Sources: <a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/effort">Effort</a>, <a href="https://platform.claude.com/docs/en/about-claude/models/overview">Models overview</a>, <a href="https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions">Model IDs and versions</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Thinking</a> and its configuration reference (the "thinking types by model" table), <a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking">Extended thinking</a>, <a href="https://platform.claude.com/docs/en/about-claude/models/whats-new-opus-5">What's new in Opus 5</a>, <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Model deprecations</a>, and 17 per-model pages.</li>
+        <li class="callout"><strong>URL note for future runs.</strong> Per-model pages live at <code>https://platform.claude.com/docs/en/models/&lt;family&gt;-&lt;version&gt;/overview</code> (for example <code>models/fable-5-2/overview</code>), without a <code>claude-</code> prefix. This run's task list used the prefixed form, so 18 of 38 fetch attempts in the specs dimension failed before the comparer found the real addresses. All 17 pages then loaded.</li>
+        <li>The Haiku 5.5 prompt-size tier ("over 100,000 tokens", counting cache reads and writes) matches the catalog's strict <code>&gt;</code> and token sum.</li>
+        <li>Recorded, not changed: the catalog bills all cache writes at the 1-hour rate (2×), so estimates are high for default 5-minute caching (1.25×). That is an existing, documented estimating choice. Batch, data residency, and fast-mode prices are not modelled.</li>
+        <li><strong>Not changed:</strong> <code>src/runner/model-catalog.js</code> (version stays <code>2026-12-06-mythos-preview-limits</code>), the default model (<code>claude-sonnet-5</code>), matcher order, both command builders, and the ACP model list. <code>cliVersion</code> already reads <code>2026.12.20-bridge-runner-nightly</code>, so it was not bumped again.</li>
+      </ul>
+
+      <h2>T3 ACP protocol check</h2>
+      <p>A handshake-only probe was run against this checkout's <code>bin/t3-bridge-runner.sh</code>. ACP means Agent Client Protocol, the protocol T3 Code uses to talk to the runner. No prompt was sent, so no host started and no model was called.</p>
+      <ul>
+        <li><code>initialize</code> → <code>bridge-runner-acp</code> <code>1.0.0+2026-12-06-mythos-preview-limits</code>, protocol 1.</li>
+        <li><code>cursor/list_available_models</code> and <code>session/new</code> advertised the same 10 models in the same order; current model <code>claude-sonnet-5</code>.</li>
+        <li><code>session/set_model</code> accepted 10/10 and rejected an unknown ID.</li>
+        <li><strong>The visible T3 Code model picker was not inspected.</strong> No provider was disabled, T3 was not restarted, and nothing was clicked in the running task.</li>
+      </ul>
+
+      <h2>Install and live mode results</h2>
+      <ul>
+        <li>Before installing, the first pass's release already matched this checkout (160/160 standalone <code>src/</code> and <code>bin/</code> files plus <code>package.json</code>; 150/150 in each extension). This run still changed source in Git (<code>scripts/</code>, which the installer does not copy), so the install was run as the task requires.</li>
+        <li>New release: <code>/Users/alanman/Library/Application Support/Claude Bridge Lab/releases/2026-12-21T05-11-10-721Z-17efef</code> (21:11 Pacific). Parity after install: 160/160, 150/150, 150/150; fingerprint 2.1.353.</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mode</th><th>Port</th><th>Listener</th><th>Buffered</th><th>Streaming</th><th>Runner loop</th></tr></thead>
+          <tbody>
+            <tr><td>Standalone</td><td>11467</td><td>Owned</td><td class="pass">HTTP 200, 550 B</td><td class="pass">HTTP 200, 1,400 B</td><td class="pass">Exit 0, 1 call, 1 ok</td></tr>
+            <tr><td>Desktop</td><td>11447</td><td>Owned</td><td class="pass">HTTP 200, 550 B</td><td class="pass">HTTP 200, 1,399 B</td><td class="pass">Exit 0, 1 call, 1 ok</td></tr>
+            <tr><td>Browser</td><td>11457</td><td>Not listening</td><td class="skip">not run</td><td class="skip">not run</td><td class="skip">not run</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>Desktop passed on the first try, with no empty HTTP 500. No request returned HTTP 429. About eight short synthetic requests were sent in total.</li>
+        <li>Browser: <code>/healthz</code> returned 200, but <code>/</code> redirected to <code>/login</code>. Nobody was present to paste the password, so browser mode was stopped without waiting. The password was never printed.</li>
+        <li>Minor tooling note: piping <code>bridge-hosts.js status</code> into <code>head -1</code> crashed the status command with an unhandled <code>EPIPE</code> ("the reader closed the pipe early"). It does not affect the bridge.</li>
+      </ul>
+
+      <h2>Checks and first failures</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Check</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Prepare validation, first run</td><td class="fail">5 passed, 1 failed (false red, fixed)</td></tr>
+            <tr><td>Prepare validation, rerun</td><td class="pass">6 passed, 0 failed</td></tr>
+            <tr><td>Focused fingerprint, model, ACP and T3 shim, pricing, command builder</td><td>First attempt did not run (this run's own zsh setup error). Rerun: <span class="pass">271/271</span></td></tr>
+            <tr><td><code>npm test</code></td><td class="pass">1,414/1,414 (0 skipped, 0 todo)</td></tr>
+            <tr><td><code>npm run lint</code></td><td class="pass">passed</td></tr>
+            <tr><td><code>npm run check:docs</code></td><td class="pass">passed</td></tr>
+            <tr><td><code>npm run format:check</code></td><td class="pass">passed</td></tr>
+            <tr><td><code>npm run test:starlark</code></td><td class="pass">128/128</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Skipped checks and limits</h2>
+      <ul>
+        <li>Browser mode live test: blocked at the editor login.</li>
+        <li>T3 Code's on-screen picker: not inspected.</li>
+        <li>Ordinary VS Code (port 11437): excluded by the task; not touched.</li>
+        <li>No new model identifiers, so no extra per-model live requests.</li>
+      </ul>
+
+      <h2>Next steps for Alan</h2>
+      <ol>
+        <li>Review pull request #38, which now also contains this pass's fix. This run was not allowed to merge it.</li>
+        <li>Decide what happens to the other session's uncommitted work in the main checkout before anyone pulls <code>main</code> there.</li>
+        <li>Optional: remove the stray <code>.git/refs/heads/main (1)</code> file with an agent while you are present.</li>
+        <li>To verify browser mode: start it from the <strong>Claude Bridge Lab</strong> launchers, paste the copied password into the login page, then run <code>node scripts/hosting/verify-live.js browser</code> from the playground folder.</li>
+      </ol>
+    </main>
+  </body>
+</html>
