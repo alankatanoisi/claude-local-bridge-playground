@@ -16,10 +16,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readProjectArtifact } = require('./safety');
 
 const MAX_BYTES = 2048;
 const MAX_TOP_LEVEL_ENTRIES = 40;
 const MAX_SCAN_FILES = 2000;
+const MAX_ENTRYPOINT_BYTES = 256 * 1024;
 const ENTRYPOINT_NAMES = [
   'package.json',
   'pyproject.toml',
@@ -102,8 +104,7 @@ function _entrypoints(cwd) {
   for (const name of ENTRYPOINT_NAMES) {
     const p = path.join(cwd, name);
     try {
-      if (!fs.existsSync(p)) continue;
-      const content = fs.readFileSync(p, 'utf8');
+      const content = readProjectArtifact(cwd, p, { maxBytes: MAX_ENTRYPOINT_BYTES });
       const snippet = content.slice(0, 300).trim();
       found.push({ name, snippet });
     } catch {

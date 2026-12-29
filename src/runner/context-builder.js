@@ -4,7 +4,6 @@
  * context-builder.js — Builds the message payload for the Anthropic API.
  */
 
-const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { loadInstructionMemory } = require('./memory/instruction-memory');
@@ -20,9 +19,11 @@ const { isAcceptedImageBlock } = require('./media-read');
 const { isToolVisible } = require('./tool-visibility');
 const { buildRepoMap } = require('./repo-map');
 const { DEFAULT_POLICY } = require('./context-policy');
+const { readProjectArtifact } = require('./safety');
 const crypto = require('crypto');
 
 const CLAUDE_MD_REPO_CONTEXT_MAX_CHARS = 16_000;
+const CLAUDE_MD_REPO_CONTEXT_MAX_BYTES = 256 * 1024;
 
 function boundedRepositoryContext(content) {
   if (content.length <= CLAUDE_MD_REPO_CONTEXT_MAX_CHARS) return content;
@@ -181,12 +182,13 @@ function buildRepoContextBlock(ctx, contextPolicy = DEFAULT_POLICY) {
 
   if (contextPolicy.includeClaudeMdInRepoContext) {
     try {
-      const claudePath = path.join(ctx.cwd, 'CLAUDE.md');
-      if (fs.existsSync(claudePath)) {
-        const content = boundedRepositoryContext(fs.readFileSync(claudePath, 'utf8'));
-        parts.push('### CLAUDE.md\n' + content.trim());
-        hasContent = true;
-      }
+      const root = ctx.cwdRealpath || ctx.cwd;
+      const claudePath = path.join(root, 'CLAUDE.md');
+      const content = boundedRepositoryContext(
+        readProjectArtifact(root, claudePath, { maxBytes: CLAUDE_MD_REPO_CONTEXT_MAX_BYTES }),
+      );
+      parts.push('### CLAUDE.md\n' + content.trim());
+      hasContent = true;
     } catch {
       // ignore unreadable CLAUDE.md
     }

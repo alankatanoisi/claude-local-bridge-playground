@@ -30,6 +30,13 @@ describe('--include-file helper', () => {
     assert.throws(() => readIncludedFiles(tmpDir, ['.env']), /blocked by safety rules/);
   });
 
+  it('rejects a harmless-looking symlink to a protected project file', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'include-file-secret-link-'));
+    fs.writeFileSync(path.join(tmpDir, '.env'), 'SECRET=1\n');
+    fs.symlinkSync('.env', path.join(tmpDir, 'notes.txt'));
+    assert.throws(() => readIncludedFiles(tmpDir, ['notes.txt']), /blocked by safety rules/);
+  });
+
   it('scrubs secrets from included file contents', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'include-file-redact-'));
     fs.writeFileSync(path.join(tmpDir, 'config.js'), 'const key = "sk-ant-' + 'a'.repeat(30) + '";\n');

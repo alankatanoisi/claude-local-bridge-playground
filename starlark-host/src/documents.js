@@ -14,19 +14,37 @@
  */
 
 const crypto = require('crypto');
-const fs = require('fs');
 const path = require('path');
+const { isSafeProjectArtifactIdentifier, readProjectArtifact } = require('../../src/runner/safety');
 
 function loadDocuments(config) {
   return config.documents.map((document) => {
+    if (!isSafeProjectArtifactIdentifier(document.id)) {
+      throw new Error(`document id is not a valid file identifier: ${document.id}`);
+    }
     const absolutePath = path.resolve(config.targetRoot, document.path);
     const relativePath = path.relative(config.targetRoot, absolutePath);
-    if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+    if (relativePath === '..' || relativePath.startsWith('..' + path.sep) || path.isAbsolute(relativePath)) {
       throw new Error(`document escapes target root: ${document.path}`);
     }
-    const buffer = fs.readFileSync(absolutePath);
-    if (buffer.length > config.maxDocumentBytes) {
-      throw new Error(`document exceeds ${config.maxDocumentBytes} bytes: ${document.path}`);
+    let buffer;
+    try {
+      buffer = readProjectArtifact(config.targetRoot, absolutePath, {
+        maxBytes: config.maxDocumentBytes,
+        encoding: null,
+      });
+    } catch (error) {
+      if (error.code === 'PROJECT_ARTIFACT_TOO_LARGE') {
+        throw new Error(`document exceeds ${config.maxDocumentBytes} bytes: ${document.path}`);
+      }
+      if (
+        error.code === 'PROJECT_ARTIFACT_SYMLINK' ||
+        error.code === 'PROJECT_ARTIFACT_PROTECTED' ||
+        error.code === 'PROJECT_ARTIFACT_CHANGED'
+      ) {
+        throw new Error(`document is not a safe regular file: ${document.path}`);
+      }
+      throw error;
     }
     return {
       id: document.id,

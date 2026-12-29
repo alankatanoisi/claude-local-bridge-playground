@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { readProjectArtifact } = require('../safety');
 
 const MEMORY_FILES = ['AGENTS.md', 'CLAUDE.md', 'RUNNER.md'];
 const MAX_INSTRUCTION_CHARS = 24_000;
@@ -22,12 +23,9 @@ const EMPTY_MEMORY = Object.freeze({
   structured: [],
 });
 
-function readBoundedFile(filePath, scope, priority) {
-  if (!fs.existsSync(filePath)) return null;
+function readBoundedFile(filePath, root, scope, priority) {
   try {
-    const stat = fs.statSync(filePath);
-    if (!stat.isFile() || stat.size > MAX_INSTRUCTION_CHARS) return null;
-    const content = fs.readFileSync(filePath, 'utf8').trim();
+    const content = readProjectArtifact(root, filePath, { maxBytes: MAX_INSTRUCTION_CHARS }).trim();
     if (!content) return null;
     const hash = crypto.createHash('sha256').update(content).digest('hex').slice(0, 12);
     return {
@@ -50,7 +48,7 @@ function discoverInstructionBlocks(cwd) {
   const orgRoot = process.env.BRIDGE_RUNNER_ORG_INSTRUCTIONS;
   if (orgRoot && fs.existsSync(orgRoot)) {
     for (const name of MEMORY_FILES) {
-      const b = readBoundedFile(path.join(orgRoot, name), 'org', priority++);
+      const b = readBoundedFile(path.join(orgRoot, name), orgRoot, 'org', priority++);
       if (b) blocks.push(b);
     }
   }
@@ -60,15 +58,15 @@ function discoverInstructionBlocks(cwd) {
   for (const dir of userDirs) {
     if (!dir || !fs.existsSync(dir)) continue;
     for (const name of MEMORY_FILES) {
-      const b = readBoundedFile(path.join(dir, name), 'user', priority++);
+      const b = readBoundedFile(path.join(dir, name), home, 'user', priority++);
       if (b) blocks.push(b);
     }
-    const runnerMd = readBoundedFile(path.join(dir, 'RUNNER.md'), 'user', priority++);
+    const runnerMd = readBoundedFile(path.join(dir, 'RUNNER.md'), home, 'user', priority++);
     if (runnerMd) blocks.push(runnerMd);
   }
 
   for (const name of MEMORY_FILES) {
-    const b = readBoundedFile(path.join(cwd, name), 'project', priority++);
+    const b = readBoundedFile(path.join(cwd, name), cwd, 'project', priority++);
     if (b) blocks.push(b);
   }
 
@@ -76,13 +74,13 @@ function discoverInstructionBlocks(cwd) {
   if (fs.existsSync(localDir)) {
     for (const name of fs.readdirSync(localDir)) {
       if (!name.endsWith('.md')) continue;
-      const b = readBoundedFile(path.join(localDir, name), 'local', priority++);
+      const b = readBoundedFile(path.join(localDir, name), cwd, 'local', priority++);
       if (b) blocks.push(b);
     }
   }
-  const localOverride = readBoundedFile(path.join(cwd, 'AGENTS.local.md'), 'local', priority++);
+  const localOverride = readBoundedFile(path.join(cwd, 'AGENTS.local.md'), cwd, 'local', priority++);
   if (localOverride) blocks.push(localOverride);
-  const runnerLocal = readBoundedFile(path.join(cwd, 'RUNNER.local.md'), 'local', priority++);
+  const runnerLocal = readBoundedFile(path.join(cwd, 'RUNNER.local.md'), cwd, 'local', priority++);
   if (runnerLocal) blocks.push(runnerLocal);
 
   blocks.sort((a, b) => a.priority - b.priority);

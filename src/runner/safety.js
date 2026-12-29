@@ -194,6 +194,143 @@ const DENY_MATRIX_PATTERNS = [
   (p) => isBlockedBasename(path.basename(p)),
 ];
 
+// Project context intentionally lives below .bridge-runner/ and .cursor/, so
+// those two directories cannot use the ordinary tool deny matrix unchanged.
+// Context files still inherit every credential-directory and sensitive-name
+// denial that matters at the prompt boundary.
+const PROJECT_ARTIFACT_BLOCKED_DIRS = Object.freeze([
+  '.git',
+  '.ssh',
+  '.aws',
+  '.claude',
+  '.gnupg',
+  'node_modules',
+  'actions-runner',
+]);
+
+function isProjectArtifactPathBlocked(candidatePath) {
+  if (isBlockedBasename(path.basename(candidatePath))) return true;
+  return PROJECT_ARTIFACT_BLOCKED_DIRS.some((segment) => hasProtectedDirectorySegment(candidatePath, segment));
+}
+
+/**
+ * Context identifiers become filenames later, so they must be one portable
+ * path segment. Spaces and Unicode remain valid; separators, NUL, dot, and
+ * dot-dot are the path-building forms that are unsafe.
+ */
+function isSafeProjectArtifactIdentifier(value) {
+  if (typeof value !== 'string' || value.length === 0) return false;
+  if (value === '.' || value === '..') return false;
+  return !/[\\/\0]/.test(value);
+}
+
+function projectArtifactError(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+function relativePathEscapesRoot(relativePath) {
+  return relativePath === '..' || relativePath.startsWith('..' + path.sep) || path.isAbsolute(relativePath);
+}
+
+/**
+ * Read a project-derived context file without following repository-controlled
+ * links. The root is explicit because some legitimate context layers live in
+ * the project while others live in the user's configured instruction folder.
+ *
+ * @param {string} rootDir — authorized root for this artifact layer
+ * @param {string} candidatePath — relative to rootDir, or an absolute path below it
+ * @param {{ maxBytes: number, encoding?: BufferEncoding|null }} options
+ * @returns {string|Buffer}
+ */
+function readProjectArtifact(rootDir, candidatePath, options = {}) {
+  const maxBytes = options.maxBytes;
+  const encoding = options.encoding === undefined ? 'utf8' : options.encoding;
+  if (!rootDir || typeof rootDir !== 'string') {
+    throw projectArtifactError('PROJECT_ARTIFACT_INVALID_ROOT', 'Project artifact root is required');
+  }
+  if (!candidatePath || typeof candidatePath !== 'string') {
+    throw projectArtifactError('PROJECT_ARTIFACT_INVALID_PATH', 'Project artifact path is required');
+  }
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) {
+    throw projectArtifactError('PROJECT_ARTIFACT_INVALID_LIMIT', 'Project artifact byte limit is invalid');
+  }
+
+  const rootReal = fs.realpathSync(rootDir);
+  if (!fs.statSync(rootReal).isDirectory()) {
+    throw projectArtifactError('PROJECT_ARTIFACT_INVALID_ROOT', 'Project artifact root is not a directory');
+  }
+
+  const absolutePath = path.isAbsolute(candidatePath)
+    ? path.resolve(candidatePath)
+    : path.resolve(rootReal, candidatePath);
+  const relativePath = path.relative(rootReal, absolutePath);
+  if (relativePathEscapesRoot(relativePath)) {
+    throw projectArtifactError('PROJECT_ARTIFACT_PATH_ESCAPE', 'Project artifact escapes its authorized root');
+  }
+  if (isProjectArtifactPathBlocked(absolutePath)) {
+    throw projectArtifactError('PROJECT_ARTIFACT_PROTECTED', 'Project artifact path is protected');
+  }
+
+  // Reject links in every path component, not just the final filename. This
+  // prevents a linked prompts/ or instructions/ directory from moving the
+  // eventual read outside the selected root.
+  let cursor = rootReal;
+  let finalLstat = fs.lstatSync(rootReal);
+  for (const segment of relativePath.split(path.sep).filter(Boolean)) {
+    cursor = path.join(cursor, segment);
+    finalLstat = fs.lstatSync(cursor);
+    if (finalLstat.isSymbolicLink()) {
+      throw projectArtifactError('PROJECT_ARTIFACT_SYMLINK', 'Project artifact symlinks are not allowed');
+    }
+  }
+
+  const realPath = fs.realpathSync(absolutePath);
+  const realRelative = path.relative(rootReal, realPath);
+  if (relativePathEscapesRoot(realRelative)) {
+    throw projectArtifactError('PROJECT_ARTIFACT_PATH_ESCAPE', 'Project artifact target escapes its authorized root');
+  }
+  if (isProjectArtifactPathBlocked(realPath)) {
+    throw projectArtifactError('PROJECT_ARTIFACT_PROTECTED', 'Project artifact target is protected');
+  }
+
+  const noFollow = fs.constants.O_NOFOLLOW || 0;
+  let fd;
+  try {
+    fd = fs.openSync(realPath, fs.constants.O_RDONLY | noFollow);
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile()) {
+      throw projectArtifactError('PROJECT_ARTIFACT_NOT_FILE', 'Project artifact is not a regular file');
+    }
+    if (stat.dev !== finalLstat.dev || stat.ino !== finalLstat.ino) {
+      throw projectArtifactError('PROJECT_ARTIFACT_CHANGED', 'Project artifact changed during validation');
+    }
+    if (stat.size > maxBytes) {
+      throw projectArtifactError('PROJECT_ARTIFACT_TOO_LARGE', 'Project artifact exceeds its byte limit');
+    }
+
+    // Read at most one byte beyond the cap from the already validated file
+    // descriptor. This keeps a concurrently growing file bounded as well.
+    const chunks = [];
+    let bytesRead = 0;
+    while (bytesRead <= maxBytes) {
+      const chunk = Buffer.alloc(Math.min(64 * 1024, maxBytes + 1 - bytesRead));
+      const count = fs.readSync(fd, chunk, 0, chunk.length, null);
+      if (count === 0) break;
+      chunks.push(chunk.subarray(0, count));
+      bytesRead += count;
+    }
+    if (bytesRead > maxBytes) {
+      throw projectArtifactError('PROJECT_ARTIFACT_TOO_LARGE', 'Project artifact exceeds its byte limit');
+    }
+    const content = Buffer.concat(chunks, bytesRead);
+    return encoding === null ? content : content.toString(encoding);
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Secret redaction patterns
 // ---------------------------------------------------------------------------
@@ -766,6 +903,9 @@ module.exports = {
   buildSafeEnv,
   isPathBlockedByDenyMatrix,
   isBlockedBasename,
+  isProjectArtifactPathBlocked,
+  isSafeProjectArtifactIdentifier,
+  readProjectArtifact,
   isFileCandidateAllowed,
   cachedRealpathSync,
   invalidateRealpathCache,
@@ -775,6 +915,7 @@ module.exports = {
   SYSTEM_DIRS,
   BLOCKED_DIRS,
   BLOCKED_BASENAME_PATTERNS,
+  PROJECT_ARTIFACT_BLOCKED_DIRS,
   DENY_MATRIX_PATTERNS,
   SCRUBBED_ENV_VARS,
 };

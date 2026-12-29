@@ -21,9 +21,9 @@
  * the cached content anyway.
  */
 
-const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { isSafeProjectArtifactIdentifier, readProjectArtifact } = require('./safety');
 
 const SMALL_DIFF_BYTES = 4096;
 
@@ -42,10 +42,10 @@ function _hash(content) {
 }
 
 function _readSource(cwd, source) {
+  if (!isSafeProjectArtifactIdentifier(source)) return null;
   const p = path.join(cwd, source);
   try {
-    if (!fs.existsSync(p)) return null;
-    return fs.readFileSync(p, 'utf8');
+    return readProjectArtifact(cwd, p, { maxBytes: 24_000 });
   } catch {
     return null;
   }
