@@ -21,18 +21,35 @@ const path = require('path');
 const safety = require('../../src/runner/safety');
 const boundary = require('../../src/runner/redaction-boundary');
 
-// One line per single-line protection family + a multi-line PEM block.
+// One line per single-line protection family + representative multi-line key blocks.
 // IMPORTANT: keep each secret on ONE line. Buffered regex can match a
 // `Bearer\n<token>` split across lines while the line-aligned streaming
 // scrubber cannot — that divergence is a documented accepted risk (FG-C7).
 const PEM_BLOCK = '-----BEGIN RSA PRIVATE KEY-----\nMIIfakefakefakefake\nfakefakefake\n-----END RSA PRIVATE KEY-----';
+const PKCS8_BLOCK = '-----BEGIN PRIVATE KEY-----\nPKCS8plainbody\n-----END PRIVATE KEY-----';
+const ENCRYPTED_PKCS8_BLOCK =
+  '-----BEGIN ENCRYPTED PRIVATE KEY-----\nPKCS8encryptedbody\n-----END ENCRYPTED PRIVATE KEY-----';
+const OPENAI_PROJECT_KEY = 'sk-proj-' + 'p1_a-'.repeat(5) + 'tailvalue';
+const GITHUB_FINE_GRAINED_TOKEN = 'github_pat_' + 'F'.repeat(82);
+const GITHUB_USER_TOKEN = 'ghu_' + 'U'.repeat(36);
+const GITHUB_SERVER_TOKEN = 'ghs_' + 'S'.repeat(36);
+const GITHUB_REFRESH_TOKEN = 'ghr_' + 'R'.repeat(36);
+const SLACK_BOT_TOKEN = 'xoxb-123456789012-123456789012-' + 'B'.repeat(24);
+const SLACK_USER_TOKEN = 'xoxp-123456789012-123456789012-' + 'P'.repeat(24);
 
 const CORPUS_LINES = [
   'plain text line stays as is',
   'anthropic key sk-ant-' + 'a1b2c3'.repeat(6),
   'generic key sk-' + 'z9y8x7'.repeat(5),
+  'openai project key ' + OPENAI_PROJECT_KEY,
   'github token ghp_' + 'A'.repeat(36),
   'github classic gho_' + 'B'.repeat(36),
+  'github fine-grained token ' + GITHUB_FINE_GRAINED_TOKEN,
+  'github user token ' + GITHUB_USER_TOKEN,
+  'github server token ' + GITHUB_SERVER_TOKEN,
+  'github refresh token ' + GITHUB_REFRESH_TOKEN,
+  'slack bot token ' + SLACK_BOT_TOKEN,
+  'slack user token ' + SLACK_USER_TOKEN,
   'aws key AKIA' + 'C'.repeat(16),
   'aws_secret_access_key = supersecretvalue123',
   'Authorization: Bearer ' + 'tokenpart.'.repeat(4),
@@ -40,6 +57,8 @@ const CORPUS_LINES = [
   'ENV_TOKEN="assignedsecret"',
   'account_uuid=123e4567-e89b-42d3-a456-426614174000',
   PEM_BLOCK,
+  PKCS8_BLOCK,
+  ENCRYPTED_PKCS8_BLOCK,
   'trailing plain line',
 ];
 const CORPUS = CORPUS_LINES.join('\n');
@@ -48,20 +67,31 @@ const CORPUS = CORPUS_LINES.join('\n');
 const FORBIDDEN = [
   'sk-ant-a1b2c3',
   'sk-z9y8x7',
+  OPENAI_PROJECT_KEY,
   'ghp_' + 'A'.repeat(36),
   'gho_' + 'B'.repeat(36),
+  GITHUB_FINE_GRAINED_TOKEN,
+  GITHUB_USER_TOKEN,
+  GITHUB_SERVER_TOKEN,
+  GITHUB_REFRESH_TOKEN,
+  SLACK_BOT_TOKEN,
+  SLACK_USER_TOKEN,
   'AKIA' + 'C'.repeat(16),
   'supersecretvalue123',
   'assignedsecret',
   'MIIfakefakefakefake',
+  'PKCS8plainbody',
+  'PKCS8encryptedbody',
   '123e4567-e89b-42d3-a456-426614174000',
 ];
 
 // Marker → proves its pattern is alive (not edited into a never-matching regex).
 const REQUIRED_MARKERS = [
   '[REDACTED:anthropic_key]',
+  '[REDACTED:openai_project_key]',
   '[REDACTED:generic_api_key]',
   '[REDACTED:github_token]',
+  '[REDACTED:slack_token]',
   '[REDACTED:aws_access_key]',
   'aws_secret_access_key=[REDACTED]',
   'Bearer [REDACTED]',
@@ -153,6 +183,18 @@ describe('FG-C cross-sink parity', () => {
         ' multi-line ([\\s\\S]) regex constructs; the streaming scrubber only handles the PEM one. ' +
         'Extend makeStreamingScrubber for the new pattern, then update this count.',
     );
+  });
+
+  it('keeps short lookalikes and non-key PEM blocks unchanged', () => {
+    const nearMisses = [
+      'short project-key lookalike sk-proj-' + 'p'.repeat(19),
+      'short fine-grained lookalike github_pat_' + 'F'.repeat(81),
+      'short GitHub service lookalike ghs_' + 'S'.repeat(35),
+      'short Slack lookalike xoxb-' + 'b'.repeat(9),
+      '-----BEGIN CERTIFICATE-----\npublic certificate data\n-----END CERTIFICATE-----',
+    ].join('\n');
+
+    assert.equal(safety.scrubSecrets(nearMisses), nearMisses);
   });
 });
 

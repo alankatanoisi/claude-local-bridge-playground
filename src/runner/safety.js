@@ -222,21 +222,34 @@ const STABLE_IDENTIFIER_PATTERNS = [
   },
 ];
 
+// One label grammar drives both buffered and streaming private-key handling.
+// PKCS#8 uses the unqualified PRIVATE KEY and ENCRYPTED PRIVATE KEY labels;
+// older key formats put their algorithm name before PRIVATE KEY.
+const PRIVATE_KEY_LABEL_PATTERN = '(?:(?:RSA|OPENSSH|EC|DSA|PGP|ENCRYPTED) )?PRIVATE KEY';
+const PRIVATE_KEY_BLOCK_PATTERN = new RegExp(
+  String.raw`-----BEGIN ${PRIVATE_KEY_LABEL_PATTERN}-----[\s\S]*?-----END ${PRIVATE_KEY_LABEL_PATTERN}-----`,
+  'g',
+);
+
 const SECRET_PATTERNS = [
   // Private key blocks (multi-line)
   {
-    pattern:
-      /-----BEGIN (?:RSA|OPENSSH|EC|DSA|PGP) PRIVATE KEY-----[\s\S]*?-----END (?:RSA|OPENSSH|EC|DSA|PGP) PRIVATE KEY-----/g,
+    pattern: PRIVATE_KEY_BLOCK_PATTERN,
     replacement: '[REDACTED:private_key_block]',
   },
   // Anthropic API keys
   { pattern: /sk-ant-[a-zA-Z0-9_-]{20,}/g, replacement: '[REDACTED:anthropic_key]' },
+  // OpenAI project-scoped keys include a second hyphen after `proj`.
+  { pattern: /\bsk-proj-[A-Za-z0-9_-]{20,}\b/g, replacement: '[REDACTED:openai_project_key]' },
   // Generic sk-style API keys from third-party tools.
   { pattern: /sk-[a-zA-Z0-9]{20,}/g, replacement: '[REDACTED:generic_api_key]' },
-  // GitHub personal access tokens
-  { pattern: /ghp_[A-Za-z0-9]{36}/g, replacement: '[REDACTED:github_token]' },
-  // GitHub classic tokens
-  { pattern: /gho_[A-Za-z0-9]{36}/g, replacement: '[REDACTED:github_token]' },
+  // GitHub fine-grained PATs plus current OAuth, user, server, and refresh tokens.
+  {
+    pattern: /\b(?:github_pat_[A-Za-z0-9_]{82}|gh[pousr]_[A-Za-z0-9]{36})\b/g,
+    replacement: '[REDACTED:github_token]',
+  },
+  // Slack xox token families contain one or more hyphen-separated segments.
+  { pattern: /\bxox[a-z]-[A-Za-z0-9-]{10,}\b/g, replacement: '[REDACTED:slack_token]' },
   // AWS access keys
   { pattern: /AKIA[0-9A-Z]{16}/g, replacement: '[REDACTED:aws_access_key]' },
   // AWS secret keys (less specific but still worth catching)
@@ -526,10 +539,10 @@ function scrubObject(value, scrubFn = scrubSecrets, options = {}, parentKey = nu
 const STREAM_MAX_LINE_HOLD = 64 * 1024;
 const STREAM_MAX_PEM_HOLD = 256 * 1024;
 
-// Fence markers for multi-line private-key blocks. Kept in sync with the
-// private-key entry in SECRET_PATTERNS above.
-const PEM_BEGIN_MARKER = /-----BEGIN (?:RSA|OPENSSH|EC|DSA|PGP) PRIVATE KEY-----/;
-const PEM_END_MARKER = /-----END (?:RSA|OPENSSH|EC|DSA|PGP) PRIVATE KEY-----/;
+// Both streaming fence markers use the same label grammar as the buffered
+// pattern, so adding a private-key format cannot update only one path.
+const PEM_BEGIN_MARKER = new RegExp('-----BEGIN ' + PRIVATE_KEY_LABEL_PATTERN + '-----');
+const PEM_END_MARKER = new RegExp('-----END ' + PRIVATE_KEY_LABEL_PATTERN + '-----');
 
 /**
  * Create a streaming scrubber whose output is *split-invariant*: for a given
